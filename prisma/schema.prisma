@@ -1,0 +1,500 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PartnerStatus {
+  ACTIVE
+  SUSPENDED
+  DISABLED
+  INACTIVE
+}
+
+enum ApiKeyStatus {
+  ACTIVE
+  REVOKED
+  EXPIRED
+}
+
+enum EscrowStatus {
+  PENDING_DEPOSIT
+  FUNDS_SECURED
+  DEPOSIT_FAILED
+  DEPOSIT_EXPIRED
+  DISPATCHED
+  DELIVERED
+  RELEASE_PENDING
+  RELEASE_FAILED
+  COMPLETED
+  DISPUTE
+  REFUND_PENDING
+  REFUND_FAILED
+  REFUNDED
+  CANCELLED
+  MANUAL_REVIEW
+}
+
+enum LedgerDirection {
+  DEBIT
+  CREDIT
+}
+
+enum LedgerAccountType {
+  BUYER
+  SELLER
+  ESCROW_CONTROL
+  FEE_ARKHE
+}
+
+enum PaymentInstructionType {
+  DEPOSIT
+  RELEASE
+  REFUND
+}
+
+enum PaymentInstructionStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  UNKNOWN
+}
+
+enum AuditActorType {
+  PARTNER
+  SYSTEM
+  ADMIN
+  WEBHOOK
+}
+
+enum OutboxEventStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+  DEAD_LETTER
+}
+
+enum InboxEventStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+  DEAD_LETTER
+}
+
+enum AuditAction {
+  ESCROW_CREATED
+  STATUS_CHANGED
+  WEBHOOK_RECEIVED
+  WEBHOOK_SENT
+  PARTNER_AUTHENTICATED
+  PARTNER_AUTH_FAILED
+}
+
+enum ReconciliationRunStatus {
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum ReconciliationMismatchType {
+  MISSING_IN_PROVIDER
+  MISSING_IN_ARKHE
+  AMOUNT_MISMATCH
+  CURRENCY_MISMATCH
+  STATUS_MISMATCH
+  DUPLICATE_PROVIDER_REFERENCE
+  LEDGER_OUT_OF_BALANCE
+  ESCROW_STATE_INCONSISTENT
+  UNKNOWN_PAYMENT_INSTRUCTION
+}
+
+enum ReconciliationSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum PartnerPaymentProviderStatus {
+  ACTIVE
+  DISABLED
+}
+
+model Partner {
+  id                String              @id @default(uuid()) @db.Uuid
+  name              String              @db.VarChar(160)
+  code              String              @unique @db.VarChar(80)
+  apiKeyHash        String              @map("api_key_hash") @db.VarChar(128)
+  apiKeyScopes      String[]            @default([]) @map("api_key_scopes")
+  status            PartnerStatus       @default(ACTIVE)
+  allowedIps        String[]            @default([]) @map("allowed_ips")
+  webhookUrl        String?             @map("webhook_url") @db.VarChar(512)
+  webhookSecret     String?             @map("webhook_secret") @db.VarChar(128)
+  webhookSecretHash String?             @map("webhook_secret_hash") @db.VarChar(128)
+  defaultProviderCode String?           @map("default_provider_code") @db.VarChar(80)
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  transactions      EscrowTransaction[]
+  auditLogs         AuditLog[]
+  ledgerEntries     LedgerEntry[]
+  outboxEvents      OutboxEvent[]
+  inboxEvents       InboxEvent[]
+  apiKeys           PartnerApiKey[]
+  paymentInstructions PaymentInstruction[]
+  requestNonces     PartnerRequestNonce[]
+  paymentProviders  PartnerPaymentProvider[]
+  reconciliationRuns ReconciliationRun[]
+  reconciliationItems ReconciliationItem[]
+
+  @@map("partners")
+}
+
+model PartnerPaymentProvider {
+  id              String                       @id @default(uuid()) @db.Uuid
+  partnerId       String                       @map("partner_id") @db.Uuid
+  partner         Partner                      @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  providerCode    String                       @map("provider_code") @db.VarChar(80)
+  status          PartnerPaymentProviderStatus @default(ACTIVE)
+  config          Json?
+  createdAt       DateTime                     @default(now()) @map("created_at")
+  updatedAt       DateTime                     @updatedAt @map("updated_at")
+
+  @@unique([partnerId, providerCode])
+  @@index([partnerId, status])
+  @@map("partner_payment_providers")
+}
+
+model PartnerApiKey {
+  id            String       @id @default(uuid()) @db.Uuid
+  partnerId     String       @map("partner_id") @db.Uuid
+  partner       Partner      @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  name          String       @db.VarChar(120)
+  keyPrefix     String       @map("key_prefix") @db.VarChar(24)
+  keyHash       String       @map("key_hash") @db.VarChar(128)
+
+  scopes        String[]     @default([])
+  status        ApiKeyStatus @default(ACTIVE)
+
+  notBefore     DateTime?    @map("not_before")
+  expiresAt     DateTime?    @map("expires_at")
+  revokedAt     DateTime?    @map("revoked_at")
+  revokedReason String?      @map("revoked_reason") @db.VarChar(240)
+
+  lastUsedAt    DateTime?    @map("last_used_at")
+  lastUsedIp    String?      @map("last_used_ip") @db.VarChar(64)
+  requestSignatureRequired Boolean @default(true) @map("request_signature_required")
+
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  @@index([partnerId, status])
+  @@index([keyPrefix])
+  @@unique([partnerId, keyPrefix], name: "partner_key_prefix_unique")
+  @@map("partner_api_keys")
+}
+
+model PartnerRequestNonce {
+  id          String   @id @default(uuid()) @db.Uuid
+  partnerId   String   @map("partner_id") @db.Uuid
+  partner     Partner  @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+  nonce       String   @db.VarChar(160)
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@unique([partnerId, nonce], name: "partner_nonce_unique")
+  @@index([expiresAt])
+  @@map("partner_request_nonces")
+}
+
+model EscrowTransaction {
+  id                String        @id @default(uuid()) @db.Uuid
+  partnerId         String        @map("partner_id") @db.Uuid
+  partner           Partner       @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+
+  externalReference String?       @map("external_reference") @db.VarChar(120)
+  idempotencyKey    String        @map("idempotency_key") @db.VarChar(120)
+  requestHash       String        @map("request_hash") @db.VarChar(64)
+
+  amountMinor       BigInt        @map("amount_minor")
+  currency          String        @db.Char(3)
+  status            EscrowStatus  @default(PENDING_DEPOSIT)
+  version           Int           @default(1)
+
+  buyerReference    String        @map("buyer_reference") @db.VarChar(120)
+  sellerReference   String        @map("seller_reference") @db.VarChar(120)
+  description       String?       @db.VarChar(512)
+  metadata          Json?
+
+  expiresAt         DateTime?     @map("expires_at")
+  fundsSecuredAt    DateTime?     @map("funds_secured_at")
+  dispatchedAt      DateTime?     @map("dispatched_at")
+  deliveredAt       DateTime?     @map("delivered_at")
+  completedAt       DateTime?     @map("completed_at")
+  refundedAt        DateTime?     @map("refunded_at")
+
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  logs              AuditLog[]
+  ledgerEntries     LedgerEntry[]
+  outboxEvents      OutboxEvent[]
+  inboxEvents       InboxEvent[]
+  paymentInstructions PaymentInstruction[]
+
+  @@unique([partnerId, idempotencyKey], name: "partner_idempotency_unique")
+  @@index([partnerId, externalReference])
+  @@index([partnerId, status])
+  @@index([partnerId, status, updatedAt])
+  @@index([partnerId, createdAt])
+  @@index([createdAt])
+  @@map("escrow_transactions")
+}
+
+model PaymentInstruction {
+  id                String                   @id @default(uuid()) @db.Uuid
+
+  partnerId         String                   @map("partner_id") @db.Uuid
+  partner           Partner                  @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+
+  transactionId     String                   @map("transaction_id") @db.Uuid
+  transaction       EscrowTransaction        @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  type              PaymentInstructionType
+  status            PaymentInstructionStatus @default(PENDING)
+
+  amountMinor       BigInt                   @map("amount_minor")
+  currency          String                   @db.Char(3)
+
+  providerCode      String                   @map("provider_code") @db.VarChar(80)
+  providerReference String?                  @map("provider_reference") @db.VarChar(160)
+
+  idempotencyKey    String                   @map("idempotency_key") @db.VarChar(160)
+
+  failureCode       String?                  @map("failure_code") @db.VarChar(120)
+  failureMessage    String?                  @map("failure_message") @db.VarChar(512)
+
+  createdAt         DateTime                 @default(now()) @map("created_at")
+  updatedAt         DateTime                 @updatedAt @map("updated_at")
+
+  @@unique([partnerId, providerCode, idempotencyKey], name: "partner_provider_instruction_idempotency_unique")
+  @@index([partnerId, status])
+  @@index([partnerId, providerCode, status, updatedAt])
+  @@index([partnerId, providerCode, createdAt])
+  @@index([partnerId, transactionId, status, createdAt])
+  @@index([providerCode, providerReference])
+  @@index([status, updatedAt])
+  @@index([transactionId])
+  @@map("payment_instructions")
+}
+
+model InboxEvent {
+  id                String            @id @default(uuid()) @db.Uuid
+  partnerId         String            @map("partner_id") @db.Uuid
+  partner           Partner           @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+
+  transactionId     String?           @map("transaction_id") @db.Uuid
+  transaction       EscrowTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  provider          String            @db.VarChar(80)
+  providerEventId   String            @map("provider_event_id") @db.VarChar(160)
+  eventType         String            @map("event_type") @db.VarChar(120)
+  signature         String?           @db.VarChar(512)
+  signatureValid    Boolean           @default(false) @map("signature_valid")
+  rawPayload        String            @map("raw_payload") @db.Text
+  payload           Json
+  status            InboxEventStatus  @default(PENDING)
+  attempts          Int               @default(0)
+  maxAttempts       Int               @default(10) @map("max_attempts")
+  nextAttemptAt     DateTime?         @map("next_attempt_at")
+  lockedAt          DateTime?         @map("locked_at")
+  lockedBy          String?           @map("locked_by") @db.VarChar(120)
+  lastError         String?           @map("last_error") @db.VarChar(512)
+  processedAt       DateTime?         @map("processed_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+
+  @@unique([partnerId, provider, providerEventId], name: "partner_provider_event_unique")
+  @@index([status, createdAt])
+  @@index([status, nextAttemptAt, createdAt])
+  @@index([status, nextAttemptAt, updatedAt, createdAt])
+  @@index([status, lockedAt])
+  @@index([partnerId, status, createdAt])
+  @@index([partnerId, transactionId, status, createdAt])
+  @@index([partnerId, provider, status])
+  @@map("inbox_events")
+}
+
+model WebhookSecurityEvent {
+  id             String   @id @default(uuid()) @db.Uuid
+  providerCode   String   @map("provider_code") @db.VarChar(80)
+  sourceIp       String?  @map("source_ip") @db.VarChar(64)
+  reason         String   @db.VarChar(160)
+  rawPayloadHash String   @map("raw_payload_hash") @db.VarChar(64)
+  receivedAt     DateTime @default(now()) @map("received_at")
+
+  @@index([providerCode, receivedAt])
+  @@map("webhook_security_events")
+}
+
+model OutboxEvent {
+  id                String           @id @default(uuid()) @db.Uuid
+  partnerId         String           @map("partner_id") @db.Uuid
+  partner           Partner          @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+
+  transactionId     String?          @map("transaction_id") @db.Uuid
+  transaction       EscrowTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  aggregateType     String           @map("aggregate_type") @db.VarChar(80)
+  aggregateId       String           @map("aggregate_id") @db.Uuid
+  eventType         String           @map("event_type") @db.VarChar(120)
+  payload           Json
+  status            OutboxEventStatus @default(PENDING)
+  attempts          Int              @default(0)
+  maxAttempts       Int              @default(10) @map("max_attempts")
+  nextAttemptAt     DateTime?        @map("next_attempt_at")
+  lockedAt          DateTime?        @map("locked_at")
+  lockedBy          String?          @map("locked_by") @db.VarChar(120)
+  lastError         String?          @map("last_error") @db.VarChar(512)
+  publishedAt       DateTime?        @map("published_at")
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  @@index([status, nextAttemptAt])
+  @@index([status, nextAttemptAt, createdAt])
+  @@index([status, lockedAt])
+  @@index([partnerId, status])
+  @@index([partnerId, status, createdAt])
+  @@index([partnerId, transactionId, status, createdAt])
+  @@index([aggregateType, aggregateId, status, createdAt])
+  @@map("outbox_events")
+}
+
+model LedgerEntry {
+  id                String            @id @default(uuid()) @db.Uuid
+  partnerId         String            @map("partner_id") @db.Uuid
+  partner           Partner           @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+
+  transactionId     String            @map("transaction_id") @db.Uuid
+  transaction       EscrowTransaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+
+  direction         LedgerDirection
+  accountType       LedgerAccountType @map("account_type")
+  amountMinor       BigInt            @map("amount_minor")
+  currency          String            @db.Char(3)
+  reference         String            @db.VarChar(160)
+  createdAt         DateTime          @default(now()) @map("created_at")
+
+  @@index([partnerId, transactionId, createdAt])
+  @@index([partnerId, transactionId])
+  @@index([transactionId, createdAt])
+  @@index([partnerId, createdAt])
+  @@index([partnerId, accountType, createdAt])
+  @@map("ledger_entries")
+}
+
+model AuditLog {
+  id                String             @id @default(uuid()) @db.Uuid
+  partnerId         String             @map("partner_id") @db.Uuid
+  partner           Partner            @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+
+  transactionId     String?            @map("transaction_id") @db.Uuid
+  transaction       EscrowTransaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+
+  action            AuditAction
+  fromStatus        EscrowStatus?      @map("from_status")
+  toStatus          EscrowStatus?      @map("to_status")
+  actorType         AuditActorType     @map("actor_type")
+  actorId           String?            @map("actor_id") @db.VarChar(120)
+  reason            String?            @db.VarChar(512)
+  ipAddress         String?            @map("ip_address") @db.VarChar(64)
+  userAgent         String?            @map("user_agent") @db.VarChar(512)
+  requestId         String?            @map("request_id") @db.VarChar(80)
+  previousHash      String?            @map("previous_hash") @db.Char(64)
+  currentHash       String             @map("current_hash") @db.Char(64)
+  metadata          Json?
+
+  createdAt         DateTime           @default(now()) @map("created_at")
+
+  @@index([partnerId, createdAt])
+  @@index([partnerId, currentHash])
+  @@index([transactionId, createdAt])
+  @@map("transaction_logs")
+}
+
+model ReconciliationRun {
+  id                   String                 @id @default(uuid()) @db.Uuid
+  partnerId            String                 @map("partner_id") @db.Uuid
+  partner              Partner                @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  providerCode         String                 @map("provider_code") @db.VarChar(80)
+  businessDate         DateTime               @map("business_date")
+  status               ReconciliationRunStatus @default(RUNNING)
+  totalArkheRecords    Int                    @default(0) @map("total_arkhe_records")
+  totalProviderRecords Int                    @default(0) @map("total_provider_records")
+  totalMatchedRecords  Int                    @default(0) @map("total_matched_records")
+  totalMismatches      Int                    @default(0) @map("total_mismatches")
+  startedAt            DateTime               @default(now()) @map("started_at")
+  completedAt          DateTime?              @map("completed_at")
+  failedReason         String?                @map("failed_reason") @db.VarChar(512)
+  items                ReconciliationItem[]
+
+  @@index([partnerId, providerCode, businessDate])
+  @@map("reconciliation_runs")
+}
+
+model ReconciliationItem {
+  id                   String                     @id @default(uuid()) @db.Uuid
+  runId                String                     @map("run_id") @db.Uuid
+  run                  ReconciliationRun          @relation(fields: [runId], references: [id], onDelete: Cascade)
+  partnerId            String                     @map("partner_id") @db.Uuid
+  partner              Partner                    @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  transactionId        String?                    @map("transaction_id") @db.Uuid
+  paymentInstructionId String?                    @map("payment_instruction_id") @db.Uuid
+  providerCode         String                     @map("provider_code") @db.VarChar(80)
+  providerReference    String?                    @map("provider_reference") @db.VarChar(160)
+  mismatchType         ReconciliationMismatchType @map("mismatch_type")
+  severity             ReconciliationSeverity     @default(MEDIUM)
+  arkheAmountMinor     BigInt?                    @map("arkhe_amount_minor")
+  providerAmountMinor  BigInt?                    @map("provider_amount_minor")
+  currency             String?                    @db.Char(3)
+  arkheStatus          String?                    @map("arkhe_status") @db.VarChar(80)
+  providerStatus       String?                    @map("provider_status") @db.VarChar(80)
+  details              Json?
+  resolvedAt           DateTime?                  @map("resolved_at")
+  resolutionNote       String?                    @map("resolution_note") @db.VarChar(512)
+  createdAt            DateTime                   @default(now()) @map("created_at")
+
+  @@index([partnerId, mismatchType])
+  @@index([partnerId, transactionId])
+  @@index([partnerId, paymentInstructionId])
+  @@index([runId])
+  @@index([providerReference])
+  @@map("reconciliation_items")
+}
+
+model AuditExportBatch {
+  id                String    @id @default(uuid()) @db.Uuid
+  fromAuditLogId    String    @map("from_audit_log_id") @db.Uuid
+  toAuditLogId      String    @map("to_audit_log_id") @db.Uuid
+  fromCreatedAt     DateTime  @map("from_created_at")
+  toCreatedAt       DateTime  @map("to_created_at")
+  recordCount       Int       @map("record_count")
+  batchHash         String    @map("batch_hash") @db.VarChar(128)
+  previousBatchHash String?   @map("previous_batch_hash") @db.VarChar(128)
+  signingKeyId      String    @map("signing_key_id") @db.VarChar(160)
+  signature         String    @db.Text
+  storageUri        String    @map("storage_uri") @db.VarChar(512)
+  storageChecksum   String    @map("storage_checksum") @db.VarChar(128)
+  exportedAt        DateTime  @default(now()) @map("exported_at")
+  verifiedAt        DateTime? @map("verified_at")
+
+  @@index([exportedAt])
+  @@map("audit_export_batches")
+}

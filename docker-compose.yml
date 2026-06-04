@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: arkhe-core-postgres
+    environment:
+      POSTGRES_USER: arkhe
+      POSTGRES_PASSWORD: arkhe_password
+      POSTGRES_DB: arkhe_core
+    ports:
+      - "5433:5432"
+    volumes:
+      - arkhe_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arkhe -d arkhe_core"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: arkhe-core-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  arkhe_pg_data:

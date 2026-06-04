@@ -1,0 +1,3 @@
+﻿Testes concluido com sucesso.
+Comando: npm test -- --runInBand
+Estado: exit code 0

@@ -1,0 +1,3 @@
+﻿Build concluido com sucesso.
+Comando: npm run build
+Estado: exit code 0
