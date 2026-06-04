@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="description" content="Resumo do caminho de integração para PSPs, bancos, marketplaces e equipas técnicas." />
+    <title>Visão geral da integração | Arkhe Core</title>
+    <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+  </head>
+  <body class="">
+    <div class="page-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/docs/" aria-label="Portal de documentação da Arkhe Core">
+          <span class="brand-copy">
+            <strong>Arkhe Core</strong>
+            <span>Portal oficial de documentação</span>
+          </span>
+        </a>
+        
+    <div class="language-switcher" aria-label="Seletor de idioma">
+      <a class="language-switcher-link is-active" href="/docs/integration/overview.html" aria-current="page">Português</a>
+      <a class="language-switcher-link" href="/docs/en/integration/overview.html">English</a>
+    </div>
+  
+        
+    <nav class="doc-nav" aria-label="Navegação da página">
+      <div class="doc-nav-group">
+        <span class="doc-nav-label">Portal</span>
+        
+              <a href="/docs/">Início</a>
+            
+              <a href="/docs/product/why-escrow.html">O problema</a>
+            
+              <a href="/docs/product/non-custodial-model.html">O que a Arkhe faz</a>
+            
+              <a href="/docs/integration/overview.html" aria-current="page" class="is-active">Visão geral da integração</a>
+            
+              <a href="/docs/integration/escrow-lifecycle.html">Ciclo escrow</a>
+            
+              <a href="/docs/integration/webhooks.html">Webhooks</a>
+            
+              <a href="/docs/integration/reconciliation.html">Reconciliação</a>
+            
+              <a href="/docs/operations/readiness.html">Prontidão operacional</a>
+            
+              <a href="/docs/partners/psp-guide.html">Guia para PSPs</a>
+            
+              <a href="/docs/partners/marketplace-guide.html">Guia para marketplaces</a>
+            
+      </div>
+    </nav>
+  
+        
+    <div class="sidebar-panel">
+      <p class="eyebrow">Superfícies</p>
+      <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Demo buyer-facing</a>
+      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Console de validação técnica</a>
+      <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Fallback Swagger</a>
+    </div>
+  
+      </aside>
+      <main class="main">
+        
+    <section id="hero" class="hero section-card">
+      <div class="hero-copy">
+        <p class="eyebrow">Arkhe Core</p>
+        <h1>Visão geral da integração</h1>
+        <p class="lede">Do entendimento do modelo à validação operacional, a integração mantém uma fronteira clara entre orquestração e movimentação de dinheiro.</p>
+        <div class="cta-row" aria-label="Ações principais">
+          
+                <a class="button button-primary" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
+              
+                <a class="button button-secondary" href="/docs/product/non-custodial-model.html">Modelo não-custodial</a>
+              
+        </div>
+        
+      </div>
+      <aside class="hero-aside">
+        <div class="aside-panel">
+                <p class="eyebrow">Em resumo</p>
+                <ul class="facts">
+                  <li>Scalar é a referência principal.</li><li>Swagger é fallback.</li><li>Webhooks e reconciliação fecham o ciclo.</li>
+                </ul>
+              </div>
+        <div class="aside-panel accent">
+                <p class="eyebrow">Leitura rápida</p>
+                <p class="aside-title">Integre primeiro a lógica, depois valide os eventos e o estado final.</p>
+              </div>
+      </aside>
+    </section>
+  
+        
+    <section id="lifecycle" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Integração</p>
+        <h2>A sequência recomendada</h2>
+      </div>
+      <div class="flow-diagram">
+        
+              <div class="flow-node">
+                <strong>1. Entender o modelo</strong>
+                <span>Comece pela fronteira entre Arkhe e executor financeiro.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>2. Criar o fluxo</strong>
+                <span>Abra um pagamento protegido e associe as condições do negócio.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>3. Receber confirmação</strong>
+                <span>A confirmação do executor financeiro entra como evento.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>4. Emitir instrução</strong>
+                <span>Quando o estado permite, a Arkhe emite a instrução operacional.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>5. Reconciliação e prova</strong>
+                <span>Feche o fluxo com evento, estado final e evidência auditável.</span>
+              </div>
+            
+      </div>
+      
+    </section>
+  
+
+    <section id="roles" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Papéis</p>
+        <h2>Quem faz parte da integração</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr><th scope="col">Ator</th><th scope="col">Papel</th></tr>
+          </thead>
+          <tbody>
+            
+                  <tr>
+                    <th scope="row">Plataforma</th>
+                    <td>Orquestra o produto e chama a Arkhe.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Arkhe</th>
+                    <td>Controla estado, transições, instruções e evidência.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Executor financeiro</th>
+                    <td>Movimenta o dinheiro e devolve eventos.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Equipa técnica</th>
+                    <td>Integra API, webhooks e reconciliação.</td>
+                  </tr>
+                
+          </tbody>
+        </table>
+      </div>
+      
+    </section>
+  
+
+    <section id="api-areas" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">API</p>
+        <h2>Áreas da API que importam primeiro</h2>
+      </div>
+      <div class="card-grid">
+        
+              <article class="feature-card">
+                <h3>Escrows</h3>
+                <p>Criar e consultar o fluxo protegido.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Payment instructions</h3>
+                <p>Emitir e acompanhar a instrução operacional.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Webhooks</h3>
+                <p>Receber eventos e atualizar o estado.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Ledger and evidence</h3>
+                <p>Confirmar o que aconteceu e quando.</p>
+              </article>
+            
+      </div>
+    </section>
+  
+
+    <section id="example-path" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Exemplo</p>
+        <h2>Um caminho de implementação simples</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>Comece com um caso de uso único, como uma compra protegida entre duas partes que não se conhecem.</p><p>Depois adicione confirmação do executor, condições de entrega, evento de release e reconciliação final.</p>
+          
+        </div>
+        <div class="boundary-note"><p>A melhor integração deixa clara a diferença entre orquestração na Arkhe e movimentação no executor.</p></div>
+      </div>
+    </section>
+  
+        <footer class="footer section-card">
+          <p>Arkhe Core orquestra fluxos de pagamento protegidos. O executor financeiro autorizado movimenta o dinheiro.</p>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/docs/docs.js"></script>
+  </body>
+</html>

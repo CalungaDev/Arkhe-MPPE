@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="description" content="How Arkhe receives events from the financial executor and notifies the platform." />
+    <title>Webhooks | Arkhe Core</title>
+    <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+  </head>
+  <body class="">
+    <div class="page-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/docs/en/" aria-label="Arkhe Core docs portal">
+          <span class="brand-copy">
+            <strong>Arkhe Core</strong>
+            <span>Official documentation portal</span>
+          </span>
+        </a>
+        
+    <div class="language-switcher" aria-label="Language switcher">
+      <a class="language-switcher-link is-active" href="/docs/en/integration/webhooks.html" aria-current="page">English</a>
+      <a class="language-switcher-link" href="/docs/integration/webhooks.html">Português</a>
+    </div>
+  
+        
+    <nav class="doc-nav" aria-label="Page navigation">
+      <div class="doc-nav-group">
+        <span class="doc-nav-label">Portal</span>
+        
+              <a href="/docs/en/">Home</a>
+            
+              <a href="/docs/en/product/why-escrow.html">The problem</a>
+            
+              <a href="/docs/en/product/non-custodial-model.html">What Arkhe does</a>
+            
+              <a href="/docs/en/integration/overview.html">Integration overview</a>
+            
+              <a href="/docs/en/integration/escrow-lifecycle.html">Escrow lifecycle</a>
+            
+              <a href="/docs/en/integration/webhooks.html" aria-current="page" class="is-active">Webhooks</a>
+            
+              <a href="/docs/en/integration/reconciliation.html">Reconciliation</a>
+            
+              <a href="/docs/en/operations/readiness.html">Operational readiness</a>
+            
+              <a href="/docs/en/partners/psp-guide.html">PSP guide</a>
+            
+              <a href="/docs/en/partners/marketplace-guide.html">Marketplace guide</a>
+            
+      </div>
+    </nav>
+  
+        
+    <div class="sidebar-panel">
+      <p class="eyebrow">Surfaces</p>
+      <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">API Reference</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Buyer-facing Demo</a>
+      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Technical Validation Console</a>
+      <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Swagger fallback</a>
+    </div>
+  
+      </aside>
+      <main class="main">
+        
+    <section id="hero" class="hero section-card">
+      <div class="hero-copy">
+        <p class="eyebrow">Arkhe Core</p>
+        <h1>Webhooks</h1>
+        <p class="lede">Events arrive predictably, are stored in the inbox first, and then processed safely to keep state consistent.</p>
+        <div class="cta-row" aria-label="Primary actions">
+          
+                <a class="button button-primary" href="/docs/en/integration/reconciliation.html">Reconciliation</a>
+              
+                <a class="button button-secondary" href="/api/v1/reference" target="_blank" rel="noreferrer">API Reference</a>
+              
+        </div>
+        
+      </div>
+      <aside class="hero-aside">
+        <div class="aside-panel">
+                <p class="eyebrow">At a glance</p>
+                <ul class="facts">
+                  <li>Arkhe processes events, not promises.</li><li>Inbox first, processing second.</li><li>Duplicates and ordering need handling.</li>
+                </ul>
+              </div>
+        <div class="aside-panel accent">
+                <p class="eyebrow">Quick read</p>
+                <p class="aside-title">The architecture is simple: receive, store, process, reconcile.</p>
+              </div>
+      </aside>
+    </section>
+  
+        
+    <section id="directions" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Directions</p>
+        <h2>Inbound and outbound</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr><th scope="col">Type</th><th scope="col">Purpose</th></tr>
+          </thead>
+          <tbody>
+            
+                  <tr>
+                    <th scope="row">Inbound</th>
+                    <td>An event that comes from the financial executor to Arkhe.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Outbound</th>
+                    <td>A notification that leaves Arkhe for the platform or partner.</td>
+                  </tr>
+                
+          </tbody>
+        </table>
+      </div>
+      
+    </section>
+  
+
+    <section id="model" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Model</p>
+        <h2>Inbox and outbox prevent lost context</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>Partner events land in the inbox first. Then the processor updates state and emits the next signal.</p><p>That reduces the risk of duplication, ordering mistakes, and cross-system inconsistency.</p>
+          
+        </div>
+        <div class="boundary-note"><p>Arkhe does not promise delivery of money; it ensures events and state remain legible.</p></div>
+      </div>
+    </section>
+  
+
+    <section id="retry" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Retry</p>
+        <h2>Retry and event ordering</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>An event can arrive late, duplicated, or out of order. The system must accept that without breaking state.</p><p>When that happens, Arkhe keeps the transaction consistent and makes operational investigation visible.</p>
+          
+        </div>
+        
+      </div>
+    </section>
+  
+
+    <section id="security" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Security</p>
+        <h2>Security notes</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>Webhooks must be signed, validated, and handled as sensitive operational inputs.</p><p>The integration should never infer custody or money movement from a webhook alone.</p>
+          
+        </div>
+        
+      </div>
+    </section>
+  
+
+    <section id="flow" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Example</p>
+        <h2>Simple event flow</h2>
+      </div>
+      <div class="flow-diagram">
+        
+              <div class="flow-node">
+                <strong>1. Executor confirms funding</strong>
+                <span>An inbound event arrives.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>2. Arkhe records inbox</strong>
+                <span>The event is persisted before processing.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>3. State is updated</strong>
+                <span>The transaction moves to the next state.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>4. Platform receives notification</strong>
+                <span>The outbox publishes the relevant result.</span>
+              </div>
+            
+      </div>
+      
+    </section>
+  
+        <footer class="footer section-card">
+          <p>Arkhe Core orchestrates protected payment workflows. The authorized financial executor moves the money.</p>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/docs/docs.js"></script>
+  </body>
+</html>

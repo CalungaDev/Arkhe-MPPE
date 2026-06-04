@@ -1,12 +1,12 @@
 {
-  "name": "Arkhe Protected Pay Demo",
-  "short_name": "Protected Pay",
+  "name": "Arkhe Buyer-facing Demo",
+  "short_name": "Arkhe Demo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#0f172a",
-  "description": "A simple co-branded escrow journey powered by Arkhe Core.",
+  "description": "A buyer-facing demo powered by Arkhe Core.",
   "icons": [
     {
       "src": "./icon.svg",

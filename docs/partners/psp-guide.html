@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="description" content="Guia para PSPs que querem oferecer pagamento protegido sem custódia de fundos." />
+    <title>Guia para PSPs | Arkhe Core</title>
+    <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+  </head>
+  <body class="">
+    <div class="page-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/docs/" aria-label="Portal de documentação da Arkhe Core">
+          <span class="brand-copy">
+            <strong>Arkhe Core</strong>
+            <span>Portal oficial de documentação</span>
+          </span>
+        </a>
+        
+    <div class="language-switcher" aria-label="Seletor de idioma">
+      <a class="language-switcher-link is-active" href="/docs/partners/psp-guide.html" aria-current="page">Português</a>
+      <a class="language-switcher-link" href="/docs/en/partners/psp-guide.html">English</a>
+    </div>
+  
+        
+    <nav class="doc-nav" aria-label="Navegação da página">
+      <div class="doc-nav-group">
+        <span class="doc-nav-label">Portal</span>
+        
+              <a href="/docs/">Início</a>
+            
+              <a href="/docs/product/why-escrow.html">O problema</a>
+            
+              <a href="/docs/product/non-custodial-model.html">O que a Arkhe faz</a>
+            
+              <a href="/docs/integration/overview.html">Visão geral da integração</a>
+            
+              <a href="/docs/integration/escrow-lifecycle.html">Ciclo escrow</a>
+            
+              <a href="/docs/integration/webhooks.html">Webhooks</a>
+            
+              <a href="/docs/integration/reconciliation.html">Reconciliação</a>
+            
+              <a href="/docs/operations/readiness.html">Prontidão operacional</a>
+            
+              <a href="/docs/partners/psp-guide.html" aria-current="page" class="is-active">Guia para PSPs</a>
+            
+              <a href="/docs/partners/marketplace-guide.html">Guia para marketplaces</a>
+            
+      </div>
+    </nav>
+  
+        
+    <div class="sidebar-panel">
+      <p class="eyebrow">Superfícies</p>
+      <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Demo buyer-facing</a>
+      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Console de validação técnica</a>
+      <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Fallback Swagger</a>
+    </div>
+  
+      </aside>
+      <main class="main">
+        
+    <section id="hero" class="hero section-card">
+      <div class="hero-copy">
+        <p class="eyebrow">Arkhe Core</p>
+        <h1>Guia para PSPs</h1>
+        <p class="lede">Para PSPs, a Arkhe funciona como uma camada de orquestração sobre o vosso movimento financeiro autorizado.</p>
+        <div class="cta-row" aria-label="Ações principais">
+          
+                <a class="button button-primary" href="/docs/product/non-custodial-model.html">Modelo não-custodial</a>
+              
+                <a class="button button-secondary" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
+              
+        </div>
+        
+      </div>
+      <aside class="hero-aside">
+        <div class="aside-panel">
+                <p class="eyebrow">Em resumo</p>
+                <ul class="facts">
+                  <li>A PSP continua responsável pelo dinheiro.</li><li>Arkhe fica com estado e prova.</li><li>O modelo é fácil de explicar a compliance.</li>
+                </ul>
+              </div>
+        <div class="aside-panel accent">
+                <p class="eyebrow">Leitura rápida</p>
+                <p class="aside-title">A proposta é simples: vender confiança sem expandir o perímetro regulado além do necessário.</p>
+              </div>
+      </aside>
+    </section>
+  
+        
+    <section id="why-care" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Porque interessa</p>
+        <h2>Porque um PSP pode querer isto</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>Porque o PSP passa a oferecer um fluxo protegido que resolve confiança para a plataforma e para o cliente final.</p><p>Isso cria diferenciação sem exigir que o PSP vire custodiante do próprio produto.</p>
+          
+        </div>
+        
+      </div>
+    </section>
+  
+
+    <section id="fits" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Ajuste</p>
+        <h2>Onde a Arkhe encaixa bem</h2>
+      </div>
+      <div class="card-grid">
+        
+              <article class="feature-card">
+                <h3>Onboarding de parceiros</h3>
+                <p>Quando a plataforma quer um caminho claro para integração.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Fluxos condicionais</h3>
+                <p>Quando a liberação depende de entrega ou validação.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Operação auditável</h3>
+                <p>Quando reconciliação e prova precisam ser claras.</p>
+              </article>
+            
+      </div>
+    </section>
+  
+
+    <section id="replace" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Não substitui</p>
+        <h2>O que o PSP continua a fazer</h2>
+      </div>
+      <div class="boundary-layout">
+        <ul class="boundary-list">
+          <li>Continua a executar a movimentação financeira autorizada.</li><li>Continua a devolver confirmação e eventos para a Arkhe.</li><li>Continua a responder pela operação regulada.</li>
+        </ul>
+        <div class="boundary-note"><p>Arkhe coordena o workflow. O PSP movimenta o dinheiro.</p></div>
+      </div>
+    </section>
+  
+
+    <section id="integration-path" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Integração</p>
+        <h2>Caminho de integração sugerido</h2>
+      </div>
+      <div class="flow-diagram">
+        
+              <div class="flow-node">
+                <strong>1. Ler o modelo</strong>
+                <span>Alinhar produto, compliance e operação.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>2. Mapear eventos</strong>
+                <span>Definir como chegam confirmações e resultados.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>3. Validar reconciliação</strong>
+                <span>Garantir que o estado final bate com os eventos.</span>
+              </div>
+            
+      </div>
+      
+    </section>
+  
+        <footer class="footer section-card">
+          <p>Arkhe Core orquestra fluxos de pagamento protegidos. O executor financeiro autorizado movimenta o dinheiro.</p>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/docs/docs.js"></script>
+  </body>
+</html>

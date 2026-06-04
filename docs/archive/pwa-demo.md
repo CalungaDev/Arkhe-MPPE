@@ -1,8 +1,8 @@
-# Arkhe Protected Pay Demo
+# Arkhe Buyer-facing Demo
 
 ## 1. Objective
 
-The Arkhe Protected Pay Demo is a mobile-first PWA that shows a simple co-branded escrow journey from creation to completion.
+The Arkhe Buyer-facing Demo is a mobile-first PWA that shows a simple co-branded escrow journey from creation to completion.
 
 It is designed for PSPs, banks and partners who want to explain the user-facing experience without exposing technical console detail by default.
 
@@ -18,7 +18,7 @@ It is used for:
 - reconciliation and operational debugging;
 - API-level validation.
 
-The Protected Pay Demo is the buyer-facing and co-branded surface.
+The Buyer-facing Demo is the buyer-facing and co-branded surface.
 
 It is used for:
 
@@ -48,6 +48,8 @@ Example:
 `http://localhost:3000/pwa/?baseUrl=http://localhost:3000/api/v1&partnerId=...&apiKey=...&adminToken=...`
 
 If no backend credentials are present, the PWA runs in demo-only mode.
+
+The `Open API Docs` link only resolves to the live server when the backend is running. When opening the HTML file directly, the guided flow still works, but API docs are not available from that static entrypoint.
 
 ## 5. What is real backend
 

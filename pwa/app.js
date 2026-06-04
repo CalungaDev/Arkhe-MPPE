@@ -352,7 +352,6 @@ const state = {
 
 const el = {
   body: document.body,
-  apiDocsLink: document.getElementById('apiDocsLink'),
   resetButton: document.getElementById('resetButton'),
   connectivityBadge: document.getElementById('connectivityBadge'),
   themePicker: document.getElementById('themePicker'),
@@ -438,7 +437,7 @@ function buildDraft() {
     currency: 'EUR',
     buyerReference: 'buyer_demo_001',
     sellerReference: 'merchant_demo_001',
-    description: 'Protected Pay Demo transaction',
+    description: 'Buyer-facing Demo transaction',
     escrowStrategy: 'STANDARD',
     providerCode: 'SANDBOX_PSP',
   };
@@ -502,7 +501,6 @@ function renderHome() {
   ];
 
   el.homeCopy.textContent = copy.join(' ');
-  el.apiDocsLink.href = buildApiDocsLink();
   el.connectivityBadge.textContent = state.offline ? 'Offline' : mode === 'demo-only' ? 'Demo-only' : 'Connected';
 }
 
@@ -559,16 +557,6 @@ function render() {
   if (state.notice) {
     el.connectivityBadge.textContent = state.notice;
   }
-}
-
-function buildApiDocsLink() {
-  const prefs = loadPrefs();
-  if (prefs.baseUrl || parseQueryConfig().baseUrl) {
-    const base = trim(parseQueryConfig().baseUrl || prefs.baseUrl).replace(/\/+$/u, '');
-    return `${base}/docs`;
-  }
-
-  return '/api/v1/docs';
 }
 
 function persistRuntimeConfig() {
@@ -628,7 +616,7 @@ async function runStep() {
     const result = await api.confirmFunding(state.transaction);
     syncTransaction(result);
   } else if (stepId === 'markDelivered') {
-    const result = await api.markDelivered(state.transaction, { reason: 'Delivered in the Protected Pay Demo.' });
+    const result = await api.markDelivered(state.transaction, { reason: 'Delivered in the Buyer-facing Demo.' });
     syncTransaction(result);
   } else if (stepId === 'confirmDelivery') {
     const result = await api.confirmDelivery(state.transaction);
@@ -695,7 +683,7 @@ async function resolveDispute(resolution) {
         : 'Release selected after the dispute review.',
   });
   syncTransaction(result);
-  state.stepIndex += 2;
+  state.stepIndex += 1;
   state.screen = 'flow';
   render();
 }

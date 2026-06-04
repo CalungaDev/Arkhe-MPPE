@@ -1,6 +1,6 @@
 # Arkhe Core
 
-Arkhe Core is a non-custodial escrow orchestration engine for platforms, marketplaces, banks, fintechs and licensed PSPs. Arkhe does not receive, hold or move funds. It orchestrates escrow state, rules, PaymentInstructions, audit trails, idempotency, reconciliation and technical ledger entries while an authorized financial executor performs the money movement.
+Arkhe Core is a non-custodial escrow orchestration engine for protected payment workflows. Arkhe does not receive, hold or move funds. It orchestrates escrow state, rules, PaymentInstructions, audit trails, idempotency, reconciliation and technical ledger entries while an authorized financial executor performs the money movement.
 
 ## What Arkhe Core is
 
@@ -19,16 +19,16 @@ Arkhe Core is the operational backend for conditional transactions where the pro
 - It is not a wallet.
 - It is not custodial.
 - It does not receive, store or move third-party funds directly.
-- It does not replace the licensed institution that executes money movement.
+- It does not replace the authorized institution that executes money movement.
 
 ## Product boundaries
 
 | Layer | Role |
 | --- | --- |
-| Arkhe Core | Non-custodial escrow engine that decides rules, states, technical instructions, audit and reconciliation. |
-| Arkhe Link | Separate P2P and social-commerce experience that can consume the core through API or SDK. |
-| Arkhe Business API | B2B gateway for partner platforms that should remain separable from the core domain. |
-| Executor financeiro autorizado | PSP, bank, licensed wallet or equivalent regulated infrastructure that receives, holds and moves funds when applicable. |
+| Arkhe Core | Non-custodial escrow orchestration engine for protected payment workflows that decides rules, states, technical instructions, audit and reconciliation. |
+| Arkhe Link | Product-bounding label for a future buyer/seller experience that could consume the core through API or SDK. Not implemented as a separate module in this repository. |
+| Arkhe Business API | Product-bounding label for a future partner-facing gateway layer. Not implemented as a separate module in this repository. |
+| Executor financeiro autorizado | PSP, bank, regulated wallet provider or equivalent regulated infrastructure that receives, holds and moves funds when applicable. |
 
 ## Arkhe vs Executor Financeiro
 
@@ -54,12 +54,12 @@ Arkhe Core is the operational backend for conditional transactions where the pro
 - Marketplaces.
 - Fintechs.
 - B2B platforms.
-- Licensed wallets.
+- Regulated wallet providers.
 - Institutions with regulated financial infrastructure.
 
 ## Who is the end user
 
-Buyers, sellers, merchants, service providers and final customers usually do not integrate Arkhe Core directly. They experience the protected flow through a marketplace, a PSP app, a bank app, a co-branded checkout, a protected payment link or a PWA owned by a partner.
+Buyers, sellers, merchants, service providers and final customers usually do not integrate Arkhe Core directly. They experience the protected flow through a marketplace, a PSP app, a bank app, a co-branded checkout, a protected payment link or a Buyer-facing Demo owned by a partner.
 
 ## Why the product exists
 
@@ -77,19 +77,23 @@ Arkhe Core is meant to be the system of record for escrow orchestration, not a c
 
 ## Public product message
 
-Arkhe Core is a non-custodial escrow engine for platforms, marketplaces, banks, fintechs and PSPs. The engine orchestrates the lifecycle of the transaction, controls release and refund rules, emits technical instructions, stores audit evidence and keeps a technical ledger. The financial movement is always executed by an authorized institution such as a PSP, bank, licensed wallet or equivalent regulated infrastructure.
+Arkhe Core is a non-custodial escrow orchestration engine for protected payment workflows. It orchestrates the lifecycle of the transaction, controls release and refund rules, emits technical instructions, stores audit evidence and keeps a technical ledger. The financial movement is always executed by an authorized institution such as a PSP, bank, regulated wallet provider or equivalent regulated infrastructure.
 
 ## Main docs
 
-- [Product boundaries](docs/architecture/product-boundaries.md)
-- [Partner guide](docs/partner-guide.md)
-- [Domain glossary](docs/domain/glossary.md)
-- [Domain status model](docs/domain/status-model.md)
-- [Future domain refactors](docs/domain/future-domain-refactors.md)
-- [Playground flow map](docs/playground-flow-map.md)
-- [Protected Pay Demo](docs/pwa-demo.md)
-- [Go-live checklist](docs/go-live-readiness-checklist.md)
+- [Docs portal](docs/index.html)
+- [Integration overview](docs/integration/overview.html)
+- [Webhooks](docs/integration/webhooks.html)
+- [Reconciliation](docs/integration/reconciliation.html)
+- [Operational readiness](docs/operations/readiness.html)
 - [Production hardening](docs/security/production-hardening.md)
+
+## Archived references
+
+- [Product boundaries](docs/archive/product-boundaries.md)
+- [Domain glossary](docs/archive/domain-glossary.md)
+- [Domain status model](docs/archive/domain-status-model.md)
+- [Partner guide](docs/archive/partner-guide.md)
 
 ## Local setup
 
@@ -104,14 +108,19 @@ npm run start:dev
 
 When the API is up:
 
-- Arkhe Escrow Validation Console: [playground/index.html](playground/index.html) or `http://localhost:3000/playground/`
-- Arkhe Protected Pay Demo: [pwa/index.html](pwa/index.html) or `http://localhost:3000/pwa/`
-- Swagger: `http://localhost:3000/api/v1/docs`
-- Scalar: `http://localhost:3000/api/v1/reference`
+- Arkhe Docs Portal: [docs/index.html](docs/index.html) or `http://localhost:3000/docs/`
+- Buyer-facing Demo: [pwa/index.html](pwa/index.html) or `http://localhost:3000/pwa/`
+- Technical Validation Console: [playground/index.html](playground/index.html) or `http://localhost:3000/playground/`
+- API reference (Scalar): `http://localhost:3000/api/v1/reference`
+- Swagger fallback: `http://localhost:3000/api/v1/docs`
 
-## Validation Console and Protected Pay Demo
+If the backend is not running, open the HTML files directly from the workspace. The docs portal, Technical Validation Console, and Buyer-facing Demo are static browser experiences. The API server is only required for live backend-backed actions and for the live API reference routes.
 
-The Arkhe Escrow Validation Console is a guided demo surface, not a payment UI. Its labels are intentionally explicit so the browser experience makes it clear when Arkhe emits instructions and when the authorized financial executor confirms funding, payout or refund.
+## Product Surfaces
+
+The Arkhe Docs Portal is the main front door. It explains the product first, then routes the reader to the right surface: Buyer-facing Demo, Technical Validation Console, or API reference.
+
+The Technical Validation Console is a guided technical validation surface, not a payment UI. Its labels are intentionally explicit so the browser experience makes it clear when Arkhe emits instructions and when the authorized financial executor confirms funding, payout, or refund.
 
 It supports:
 
@@ -122,12 +131,13 @@ It supports:
 - Dispute with release or refund resolution
 - Event timeline, ledger trail and final receipt
 
-The Arkhe Protected Pay Demo is the simpler co-branded end-user journey. It uses the same escrow model, but trims the technical detail so a PSP can show a buyer-facing flow without exposing console-level diagnostics.
+The Buyer-facing Demo is the simpler co-branded end-user journey. It uses the same escrow model, but trims the technical detail so a PSP can show a buyer-facing flow without exposing console-level diagnostics.
 
-Use the Validation Console when you need technical validation, state inspection, ledgers or API-level execution.
-Use the Protected Pay Demo when you want a guided, mobile-first flow that feels closer to a checkout or partner WebView.
+Use the Buyer-facing Demo when you want a guided, mobile-first flow that feels closer to a checkout or partner WebView.
+Use the Technical Validation Console when you need technical validation, state inspection, ledgers, or API-level execution.
+Use the API reference (Scalar) when the integration team wants endpoint-level detail.
 
-See [docs/playground-flow-map.md](docs/playground-flow-map.md) for the console action map, [docs/pwa-demo.md](docs/pwa-demo.md) for the PWA guide, and [docs/partner-guide.md](docs/partner-guide.md) for the partner-facing narrative.
+See [docs/index.html](docs/index.html) for the main portal, [docs/integration/webhooks.html](docs/integration/webhooks.html) for the event model, [docs/integration/reconciliation.html](docs/integration/reconciliation.html) for provider alignment, and [docs/operations/readiness.html](docs/operations/readiness.html) for operational readiness.
 
 ## Core folders
 

@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="description" content="Guide for marketplaces that want to reduce risk between buyer, seller, and platform." />
+    <title>Marketplace guide | Arkhe Core</title>
+    <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+  </head>
+  <body class="">
+    <div class="page-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/docs/en/" aria-label="Arkhe Core docs portal">
+          <span class="brand-copy">
+            <strong>Arkhe Core</strong>
+            <span>Official documentation portal</span>
+          </span>
+        </a>
+        
+    <div class="language-switcher" aria-label="Language switcher">
+      <a class="language-switcher-link is-active" href="/docs/en/partners/marketplace-guide.html" aria-current="page">English</a>
+      <a class="language-switcher-link" href="/docs/partners/marketplace-guide.html">Português</a>
+    </div>
+  
+        
+    <nav class="doc-nav" aria-label="Page navigation">
+      <div class="doc-nav-group">
+        <span class="doc-nav-label">Portal</span>
+        
+              <a href="/docs/en/">Home</a>
+            
+              <a href="/docs/en/product/why-escrow.html">The problem</a>
+            
+              <a href="/docs/en/product/non-custodial-model.html">What Arkhe does</a>
+            
+              <a href="/docs/en/integration/overview.html">Integration overview</a>
+            
+              <a href="/docs/en/integration/escrow-lifecycle.html">Escrow lifecycle</a>
+            
+              <a href="/docs/en/integration/webhooks.html">Webhooks</a>
+            
+              <a href="/docs/en/integration/reconciliation.html">Reconciliation</a>
+            
+              <a href="/docs/en/operations/readiness.html">Operational readiness</a>
+            
+              <a href="/docs/en/partners/psp-guide.html">PSP guide</a>
+            
+              <a href="/docs/en/partners/marketplace-guide.html" aria-current="page" class="is-active">Marketplace guide</a>
+            
+      </div>
+    </nav>
+  
+        
+    <div class="sidebar-panel">
+      <p class="eyebrow">Surfaces</p>
+      <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">API Reference</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Buyer-facing Demo</a>
+      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Technical Validation Console</a>
+      <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Swagger fallback</a>
+    </div>
+  
+      </aside>
+      <main class="main">
+        
+    <section id="hero" class="hero section-card">
+      <div class="hero-copy">
+        <p class="eyebrow">Arkhe Core</p>
+        <h1>Marketplace guide</h1>
+        <p class="lede">Arkhe helps marketplaces offer protected payments without taking on the role of bank or custodian.</p>
+        <div class="cta-row" aria-label="Primary actions">
+          
+                <a class="button button-primary" href="/docs/en/product/why-escrow.html">The problem</a>
+              
+                <a class="button button-secondary" href="/api/v1/reference" target="_blank" rel="noreferrer">API Reference</a>
+              
+        </div>
+        
+      </div>
+      <aside class="hero-aside">
+        <div class="aside-panel">
+                <p class="eyebrow">At a glance</p>
+                <ul class="facts">
+                  <li>Less hesitation at checkout.</li><li>More trust between unfamiliar parties.</li><li>More operational control.</li>
+                </ul>
+              </div>
+        <div class="aside-panel accent">
+                <p class="eyebrow">Quick read</p>
+                <p class="aside-title">The marketplace remains the commercial platform, not the financial executor.</p>
+              </div>
+      </aside>
+    </section>
+  
+        
+    <section id="why-care" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Why it matters</p>
+        <h2>Why marketplaces need this</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>Because buyer and seller rarely share the same level of trust on first contact.</p><p>A protected flow helps the platform reduce disputes, hesitation, and manual intervention.</p>
+          
+        </div>
+        
+      </div>
+    </section>
+  
+
+    <section id="how-helps" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">How it helps</p>
+        <h2>What Arkhe gives the marketplace</h2>
+      </div>
+      <div class="card-grid">
+        
+              <article class="feature-card">
+                <h3>Checkout trust</h3>
+                <p>The purchase becomes explicitly conditional.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Less operational risk</h3>
+                <p>The platform does not need to manage customer money.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>More evidence</h3>
+                <p>Each step becomes recorded and auditable.</p>
+              </article>
+            
+      </div>
+    </section>
+  
+
+    <section id="example-flow" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Example</p>
+        <h2>Basic marketplace flow</h2>
+      </div>
+      <div class="flow-diagram">
+        
+              <div class="flow-node">
+                <strong>1. Marketplace creates the flow</strong>
+                <span>The purchase enters a protected state.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>2. Buyer pays outside Arkhe</strong>
+                <span>The financial executor confirms the entry.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>3. Seller ships</strong>
+                <span>The delivery condition is clear.</span>
+              </div>
+            
+              <div class="flow-node">
+                <strong>4. Release happens with proof</strong>
+                <span>Arkhe emits the instruction and the executor closes the loop.</span>
+              </div>
+            
+      </div>
+      
+    </section>
+  
+
+    <section id="boundary" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Boundary</p>
+        <h2>The marketplace does not need to become a bank</h2>
+      </div>
+      <div class="boundary-layout">
+        <ul class="boundary-list">
+          <li>Arkhe does not store marketplace funds.</li><li>Arkhe does not operate a customer wallet.</li><li>The financial executor keeps responsibility for movement.</li>
+        </ul>
+        
+      </div>
+    </section>
+  
+        <footer class="footer section-card">
+          <p>Arkhe Core orchestrates protected payment workflows. The authorized financial executor moves the money.</p>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/docs/docs.js"></script>
+  </body>
+</html>

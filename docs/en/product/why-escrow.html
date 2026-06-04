@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="description" content="Explains the trust problem protected payments solve and how Arkhe helps without taking custody of funds." />
+    <title>Why protected payments matter | Arkhe Core</title>
+    <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+  </head>
+  <body class="">
+    <div class="page-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/docs/en/" aria-label="Arkhe Core docs portal">
+          <span class="brand-copy">
+            <strong>Arkhe Core</strong>
+            <span>Official documentation portal</span>
+          </span>
+        </a>
+        
+    <div class="language-switcher" aria-label="Language switcher">
+      <a class="language-switcher-link is-active" href="/docs/en/product/why-escrow.html" aria-current="page">English</a>
+      <a class="language-switcher-link" href="/docs/product/why-escrow.html">Português</a>
+    </div>
+  
+        
+    <nav class="doc-nav" aria-label="Page navigation">
+      <div class="doc-nav-group">
+        <span class="doc-nav-label">Portal</span>
+        
+              <a href="/docs/en/">Home</a>
+            
+              <a href="/docs/en/product/why-escrow.html" aria-current="page" class="is-active">The problem</a>
+            
+              <a href="/docs/en/product/non-custodial-model.html">What Arkhe does</a>
+            
+              <a href="/docs/en/integration/overview.html">Integration overview</a>
+            
+              <a href="/docs/en/integration/escrow-lifecycle.html">Escrow lifecycle</a>
+            
+              <a href="/docs/en/integration/webhooks.html">Webhooks</a>
+            
+              <a href="/docs/en/integration/reconciliation.html">Reconciliation</a>
+            
+              <a href="/docs/en/operations/readiness.html">Operational readiness</a>
+            
+              <a href="/docs/en/partners/psp-guide.html">PSP guide</a>
+            
+              <a href="/docs/en/partners/marketplace-guide.html">Marketplace guide</a>
+            
+      </div>
+    </nav>
+  
+        
+    <div class="sidebar-panel">
+      <p class="eyebrow">Surfaces</p>
+      <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">API Reference</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Buyer-facing Demo</a>
+      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Technical Validation Console</a>
+      <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Swagger fallback</a>
+    </div>
+  
+      </aside>
+      <main class="main">
+        
+    <section id="hero" class="hero section-card">
+      <div class="hero-copy">
+        <p class="eyebrow">Arkhe Core</p>
+        <h1>Why protected payments matter</h1>
+        <p class="lede">When a sale depends on trust between parties that do not know each other, a protected flow reduces risk without turning the platform into a bank.</p>
+        <div class="cta-row" aria-label="Primary actions">
+          
+                <a class="button button-primary" href="/docs/en/product/non-custodial-model.html">Non-custodial model</a>
+              
+                <a class="button button-secondary" href="/docs/en/integration/overview.html">Integration overview</a>
+              
+        </div>
+        
+      </div>
+      <aside class="hero-aside">
+        <div class="aside-panel">
+                <p class="eyebrow">At a glance</p>
+                <ul class="facts">
+                  <li>The buyer wants certainty.</li><li>The seller wants confirmation.</li><li>The platform wants predictability.</li>
+                </ul>
+              </div>
+        <div class="aside-panel accent">
+                <p class="eyebrow">Quick read</p>
+                <p class="aside-title">Protection without custody: Arkhe organizes the workflow, not the money.</p>
+              </div>
+      </aside>
+    </section>
+  
+        
+    <section id="problem" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Problem</p>
+        <h2>Trust first or pay first?</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>In Angola, many digital businesses still rely on manual coordination, informal proof, and a lot of human follow-up to close a sale.</p><p>Protected payments provide a simple rule: the agreed delivery or condition must happen before the financial release is instructed.</p>
+          
+        </div>
+        
+      </div>
+    </section>
+  
+
+    <section id="compare" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Comparison</p>
+        <h2>Simple payment vs protected payment</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr><th scope="col">Topic</th><th scope="col">Simple payment</th><th scope="col">Protected payment</th></tr>
+          </thead>
+          <tbody>
+            
+                  <tr>
+                    <th scope="row">Trust</th>
+                    <td>Depends on the relationship between the parties.</td><td>The delivery condition is explicit.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Platform</th>
+                    <td>May get stuck in the middle without a clear rule.</td><td>Follows a defined, auditable workflow.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Money</th>
+                    <td>May look like a simple transfer.</td><td>Money movement stays with the authorized executor.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Outcome</th>
+                    <td>More dispute risk.</td><td>More predictability and operational proof.</td>
+                  </tr>
+                
+          </tbody>
+        </table>
+      </div>
+      
+    </section>
+  
+
+    <section id="use-cases" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Use cases</p>
+        <h2>Where this already matters</h2>
+      </div>
+      <div class="card-grid">
+        
+              <article class="feature-card">
+                <h3>E-commerce</h3>
+                <p>Higher-value orders where delivery is confirmed before release.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Marketplaces</h3>
+                <p>Reduces hesitation between unfamiliar buyers and sellers.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Serviços</h3>
+                <p>The condition can be completion, acceptance, or service validation.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>B2B</h3>
+                <p>Useful for staged orders, milestones, and larger purchases.</p>
+              </article>
+            
+      </div>
+    </section>
+  
+
+    <section id="how-helps" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Arkhe</p>
+        <h2>How Arkhe helps</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>Arkhe works as a digital coordinator for protected payments. It tracks transaction state, validates each step, records evidence, and emits instructions to the authorized financial executor.</p><p>Arkhe digitizes the logic of a trusted intermediary without holding the money.</p>
+          
+        </div>
+        <div class="boundary-note"><p>That improves trust between buyer and seller, lowers platform operational risk, and increases control, auditability, and reconciliation.</p></div>
+      </div>
+    </section>
+  
+
+    <section id="boundary" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Boundary</p>
+        <h2>The boundary stays clear</h2>
+      </div>
+      <div class="boundary-layout">
+        <ul class="boundary-list">
+          <li>Arkhe is not the financial institution.</li><li>Arkhe does not receive or store funds.</li><li>Arkhe does not release money on its own.</li><li>Arkhe does not execute settlement, clearing, or payout.</li>
+        </ul>
+        <div class="boundary-note"><p>Arkhe orchestrates the workflow. The authorized financial executor moves the money.</p></div>
+      </div>
+    </section>
+  
+        <footer class="footer section-card">
+          <p>Arkhe Core orchestrates protected payment workflows. The authorized financial executor moves the money.</p>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/docs/docs.js"></script>
+  </body>
+</html>

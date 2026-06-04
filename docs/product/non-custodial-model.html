@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="description" content="Explica a fronteira de responsabilidade entre a Arkhe e o executor financeiro autorizado." />
+    <title>Modelo não-custodial | Arkhe Core</title>
+    <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+  </head>
+  <body class="">
+    <div class="page-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/docs/" aria-label="Portal de documentação da Arkhe Core">
+          <span class="brand-copy">
+            <strong>Arkhe Core</strong>
+            <span>Portal oficial de documentação</span>
+          </span>
+        </a>
+        
+    <div class="language-switcher" aria-label="Seletor de idioma">
+      <a class="language-switcher-link is-active" href="/docs/product/non-custodial-model.html" aria-current="page">Português</a>
+      <a class="language-switcher-link" href="/docs/en/product/non-custodial-model.html">English</a>
+    </div>
+  
+        
+    <nav class="doc-nav" aria-label="Navegação da página">
+      <div class="doc-nav-group">
+        <span class="doc-nav-label">Portal</span>
+        
+              <a href="/docs/">Início</a>
+            
+              <a href="/docs/product/why-escrow.html">O problema</a>
+            
+              <a href="/docs/product/non-custodial-model.html" aria-current="page" class="is-active">O que a Arkhe faz</a>
+            
+              <a href="/docs/integration/overview.html">Visão geral da integração</a>
+            
+              <a href="/docs/integration/escrow-lifecycle.html">Ciclo escrow</a>
+            
+              <a href="/docs/integration/webhooks.html">Webhooks</a>
+            
+              <a href="/docs/integration/reconciliation.html">Reconciliação</a>
+            
+              <a href="/docs/operations/readiness.html">Prontidão operacional</a>
+            
+              <a href="/docs/partners/psp-guide.html">Guia para PSPs</a>
+            
+              <a href="/docs/partners/marketplace-guide.html">Guia para marketplaces</a>
+            
+      </div>
+    </nav>
+  
+        
+    <div class="sidebar-panel">
+      <p class="eyebrow">Superfícies</p>
+      <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Demo buyer-facing</a>
+      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Console de validação técnica</a>
+      <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Fallback Swagger</a>
+    </div>
+  
+      </aside>
+      <main class="main">
+        
+    <section id="hero" class="hero section-card">
+      <div class="hero-copy">
+        <p class="eyebrow">Arkhe Core</p>
+        <h1>Modelo não-custodial</h1>
+        <p class="lede">A Arkhe controla o estado do fluxo e as instruções operacionais. O dinheiro continua com o executor financeiro autorizado.</p>
+        <div class="cta-row" aria-label="Ações principais">
+          
+                <a class="button button-primary" href="/docs/integration/overview.html">Visão geral da integração</a>
+              
+                <a class="button button-secondary" href="/docs/integration/escrow-lifecycle.html">Ciclo escrow</a>
+              
+        </div>
+        
+      </div>
+      <aside class="hero-aside">
+        <div class="aside-panel">
+                <p class="eyebrow">Em resumo</p>
+                <ul class="facts">
+                  <li>Estado e dinheiro não são a mesma coisa.</li><li>Instruções são diferentes de movimentação.</li><li>Auditoria depende de prova, não de promessas.</li>
+                </ul>
+              </div>
+        <div class="aside-panel accent">
+                <p class="eyebrow">Leitura rápida</p>
+                <p class="aside-title">A Arkhe digitaliza a lógica do intermediário de confiança, sem guardar o dinheiro.</p>
+              </div>
+      </aside>
+    </section>
+  
+        
+    <section id="model" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Modelo</p>
+        <h2>A responsabilidade está dividida por função</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>A Arkhe mantém a lógica do fluxo, as regras de transição, a evidência operacional e a reconciliação. O executor financeiro mantém a responsabilidade pela movimentação do dinheiro.</p>
+          
+        </div>
+        <div class="boundary-note"><p>Isso permite falar de pagamento protegido sem sugerir custódia, saldo ou wallet.</p></div>
+      </div>
+    </section>
+  
+
+    <section id="responsibility" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Responsabilidade</p>
+        <h2>Quem faz o quê</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr><th scope="col">Função</th><th scope="col">Arkhe</th><th scope="col">Executor autorizado</th></tr>
+          </thead>
+          <tbody>
+            
+                  <tr>
+                    <th scope="row">Estado do fluxo</th>
+                    <td>Controla</td><td>Confirma resultados</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Instruções</th>
+                    <td>Emite</td><td>Executa</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Dinheiro</th>
+                    <td>Não movimenta</td><td>Movimenta</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Evidência</th>
+                    <td>Regista</td><td>Fornece eventos</td>
+                  </tr>
+                
+          </tbody>
+        </table>
+      </div>
+      
+    </section>
+  
+
+    <section id="does" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Benefícios</p>
+        <h2>O que muda na prática</h2>
+      </div>
+      <div class="card-grid">
+        
+              <article class="feature-card">
+                <h3>Mais confiança</h3>
+                <p>Comprador e vendedor sabem em que condição a liberação acontece.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Menos risco operacional</h3>
+                <p>A plataforma não precisa carregar dinheiro do cliente na própria tesouraria.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Mais controlo</h3>
+                <p>Cada transição fica explícita e cada evento pode ser auditado.</p>
+              </article>
+            
+      </div>
+    </section>
+  
+
+    <section id="does-not" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Limite</p>
+        <h2>O que a Arkhe não substitui</h2>
+      </div>
+      <div class="boundary-layout">
+        <ul class="boundary-list">
+          <li>Não substitui o banco, PSP ou parceiro financeiro.</li><li>Não substitui o processo regulado de settlement.</li><li>Não substitui a conta onde o executor financeiro opera.</li>
+        </ul>
+        <div class="boundary-note"><p>A Arkhe coordena. O executor financeiro executa a movimentação.</p></div>
+      </div>
+    </section>
+  
+        <footer class="footer section-card">
+          <p>Arkhe Core orquestra fluxos de pagamento protegidos. O executor financeiro autorizado movimenta o dinheiro.</p>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/docs/docs.js"></script>
+  </body>
+</html>

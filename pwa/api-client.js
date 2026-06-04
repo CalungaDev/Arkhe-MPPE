@@ -288,7 +288,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               },
               body: JSON.stringify({
                 providerEventId: randomId('provider'),
-                reason: 'Protected Pay Demo funding confirmation.',
+                reason: 'Buyer-facing Demo funding confirmation.',
               }),
             },
           );
@@ -348,7 +348,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               'x-api-key': config.apiKey,
             },
             body: JSON.stringify({
-              reason: payload.reason || 'Protected Pay Demo delivery confirmation.',
+              reason: payload.reason || 'Buyer-facing Demo delivery confirmation.',
               deliveryOtp: payload.deliveryOtp || undefined,
             }),
           });
@@ -441,7 +441,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               },
               body: JSON.stringify({
                 providerEventId: randomId('provider'),
-                reason: 'Protected Pay Demo payout confirmation.',
+                reason: 'Buyer-facing Demo payout confirmation.',
               }),
             },
           );
@@ -566,7 +566,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               },
               body: JSON.stringify({
                 providerEventId: randomId('provider'),
-                reason: 'Protected Pay Demo refund confirmation.',
+                reason: 'Buyer-facing Demo refund confirmation.',
               }),
             },
           );
@@ -671,7 +671,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               resolution: payload.resolution || 'RELEASE',
               providerCode: payload.providerCode || config.providerCode,
               reason: payload.reason || undefined,
-              decisionSummary: payload.decisionSummary || 'Protected Pay Demo dispute resolution.',
+              decisionSummary: payload.decisionSummary || 'Buyer-facing Demo dispute resolution.',
               decisionEvidenceUrls: payload.evidenceUrls || undefined,
             }),
           });

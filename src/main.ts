@@ -1,5 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { Request, Response } from 'express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 import * as express from 'express';
@@ -55,6 +56,9 @@ async function bootstrap() {
   app.use('/docs', express.static(join(rootDir, 'docs')));
   app.use('/playground', express.static(join(rootDir, 'playground')));
   app.use('/pwa', express.static(join(rootDir, 'pwa')));
+  app.getHttpAdapter().getInstance().get('/', (_req: Request, res: Response) => {
+    res.redirect('/docs/');
+  });
 
   app.setGlobalPrefix('api/v1');
 
@@ -78,6 +82,7 @@ async function bootstrap() {
   const enableApiDocs = isEnabled(process.env.ENABLE_API_DOCS, false);
 
   if (enableApiDocs) {
+    const apiBasePath = '/api/v1';
     const TAG_GETTING_STARTED = 'Getting Started';
     const TAG_PARTNERS = 'Partners';
     const TAG_ESCROWS = 'Escrows';
@@ -91,21 +96,20 @@ async function bootstrap() {
     const TAG_ADMIN = 'Admin';
 
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('Arkhe Core API')
+      .setTitle('Arkhe Core API Reference')
       .setDescription(
         [
-          'Non-custodial escrow orchestration API for PSPs, banks, marketplaces, fintechs and B2B platforms.',
+          'Arkhe Core is a non-custodial escrow orchestration API.',
           '',
-          'Arkhe does not receive, custody or move funds. It orchestrates transaction state, release and refund rules, emits PaymentInstructions, records events, maintains a technical ledger, keeps audit trails, supports idempotency and enables reconciliation.',
+          'It coordinates escrow state, payment instructions, provider webhooks, reconciliation, audit evidence, and partner isolation.',
           '',
-          'An authorized financial executor, such as a licensed PSP, bank, licensed wallet or equivalent regulated infrastructure, always performs and confirms the financial movement.',
+          'Authorized financial executors perform regulated money movement.',
           '',
-          'This API documentation is organized in two layers: a partner guide for strategy and integration, and a technical reference for endpoints, payloads and responses.',
-          '',
-          'Sandbox flows are simulated and must not be treated as real money movement.',
+          'Scalar is the primary API reference. Swagger remains a fallback developer view.',
         ].join('\n'),
       )
       .setVersion('0.1.0')
+      .addServer(apiBasePath, 'Arkhe Core API')
       .addBearerAuth(
         {
           type: 'http',
@@ -132,54 +136,62 @@ async function bootstrap() {
       )
       .addTag(
         TAG_GETTING_STARTED,
-        'Quickstart, partner onboarding and first validation steps.',
+        'Orientation, onboarding and first validation steps.',
       )
       .addTag(
         TAG_PARTNERS,
-        'Partner onboarding, API keys, scopes and partner configuration.',
+        'Partner access, API keys, scopes and configuration.',
       )
       .addTag(
         TAG_ESCROWS,
-        'Escrow lifecycle, state transitions, instructions and ledger views.',
+        'Escrow lifecycle, state transitions and records.',
       )
       .addTag(
         TAG_PAYMENT_INSTRUCTIONS,
-        'PaymentInstruction lifecycle and technical execution status.',
+        'Payment instruction lifecycle and execution status.',
       )
       .addTag(
         TAG_FINANCIAL_EXECUTOR_SANDBOX,
-        'Sandbox tools that simulate an external financial executor.',
+        'Simulation tools for external executor flows.',
       )
       .addTag(
         TAG_WEBHOOKS,
-        'Inbound and outbound webhooks, signature validation and inbox/outbox processing.',
+        'Inbound provider events and outbound partner notifications.',
       )
       .addTag(
         TAG_LEDGER,
-        'Technical ledger, audit trails and exportable evidence.',
+        'Technical ledger, audit trails and evidence.',
       )
       .addTag(
         TAG_RECONCILIATION,
-        'Reconciliation runs, mismatch review and delayed confirmation handling.',
+        'Mismatch review and delayed confirmation handling.',
       )
       .addTag(
         TAG_OPERATIONS,
-        'Operational dashboards, alerts and internal support tools.',
+        'Operational dashboards, alerts and support tools.',
       )
       .addTag(
         TAG_OBSERVABILITY,
-        'Health checks and Prometheus metrics.',
+        'Health checks and metrics.',
       )
       .addTag(
         TAG_ADMIN,
-        'Administrative actions for partners, disputes and operational control.',
+        'Administrative actions for partners and disputes.',
       )
       .build();
 
     const swaggerDocument = SwaggerModule.createDocument(app, swaggerConfig);
 
     SwaggerModule.setup('api/v1/docs', app, swaggerDocument, {
+      customSiteTitle: 'Arkhe Core API fallback',
       swaggerOptions: {
+        docExpansion: 'none',
+        displayRequestDuration: true,
+        defaultModelsExpandDepth: -1,
+        defaultModelExpandDepth: -1,
+        filter: true,
+        operationsSorter: 'alpha',
+        tagsSorter: 'alpha',
         persistAuthorization: false,
       },
     });
@@ -188,7 +200,27 @@ async function bootstrap() {
       '/api/v1/reference',
       apiReference({
         content: swaggerDocument,
+        title: 'Arkhe Core API Reference',
+        slug: 'reference',
         layout: 'modern',
+        theme: 'default',
+        showSidebar: true,
+        showToolbar: 'never',
+        showDeveloperTools: 'never',
+        hideClientButton: true,
+        hideDownloadButton: true,
+        hideTestRequestButton: true,
+        hideDarkModeToggle: true,
+        hideModels: true,
+        hideSearch: false,
+        defaultOpenFirstTag: true,
+        defaultOpenAllTags: false,
+        expandAllResponses: false,
+        showOperationId: true,
+        orderRequiredPropertiesFirst: true,
+        tagsSorter: 'alpha',
+        operationsSorter: 'alpha',
+        withDefaultFonts: true,
       }),
     );
   }

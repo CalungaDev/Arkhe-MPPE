@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-AO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4efe6" />
+    <meta name="description" content="Checklist prático para preparar operação, suporte e monitorização do fluxo Arkhe." />
+    <title>Prontidão operacional | Arkhe Core</title>
+    <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/docs/docs.css" />
+  </head>
+  <body class="">
+    <div class="page-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/docs/" aria-label="Portal de documentação da Arkhe Core">
+          <span class="brand-copy">
+            <strong>Arkhe Core</strong>
+            <span>Portal oficial de documentação</span>
+          </span>
+        </a>
+        
+    <div class="language-switcher" aria-label="Seletor de idioma">
+      <a class="language-switcher-link is-active" href="/docs/operations/readiness.html" aria-current="page">Português</a>
+      <a class="language-switcher-link" href="/docs/en/operations/readiness.html">English</a>
+    </div>
+  
+        
+    <nav class="doc-nav" aria-label="Navegação da página">
+      <div class="doc-nav-group">
+        <span class="doc-nav-label">Portal</span>
+        
+              <a href="/docs/">Início</a>
+            
+              <a href="/docs/product/why-escrow.html">O problema</a>
+            
+              <a href="/docs/product/non-custodial-model.html">O que a Arkhe faz</a>
+            
+              <a href="/docs/integration/overview.html">Visão geral da integração</a>
+            
+              <a href="/docs/integration/escrow-lifecycle.html">Ciclo escrow</a>
+            
+              <a href="/docs/integration/webhooks.html">Webhooks</a>
+            
+              <a href="/docs/integration/reconciliation.html">Reconciliação</a>
+            
+              <a href="/docs/operations/readiness.html" aria-current="page" class="is-active">Prontidão operacional</a>
+            
+              <a href="/docs/partners/psp-guide.html">Guia para PSPs</a>
+            
+              <a href="/docs/partners/marketplace-guide.html">Guia para marketplaces</a>
+            
+      </div>
+    </nav>
+  
+        
+    <div class="sidebar-panel">
+      <p class="eyebrow">Superfícies</p>
+      <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Demo buyer-facing</a>
+      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Console de validação técnica</a>
+      <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Fallback Swagger</a>
+    </div>
+  
+      </aside>
+      <main class="main">
+        
+    <section id="hero" class="hero section-card">
+      <div class="hero-copy">
+        <p class="eyebrow">Arkhe Core</p>
+        <h1>Prontidão operacional</h1>
+        <p class="lede">Antes de colocar um fluxo protegido em produção, a equipa precisa de saber onde existem dependências, falhas e pontos de recuperação.</p>
+        <div class="cta-row" aria-label="Ações principais">
+          
+                <a class="button button-primary" href="/docs/integration/reconciliation.html">Reconciliação</a>
+              
+                <a class="button button-secondary" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
+              
+        </div>
+        
+      </div>
+      <aside class="hero-aside">
+        <div class="aside-panel">
+                <p class="eyebrow">Em resumo</p>
+                <ul class="facts">
+                  <li>Operação boa precisa de visibilidade.</li><li>Recuperação precisa de processo.</li><li>Prova precisa de retenção correta.</li>
+                </ul>
+              </div>
+        <div class="aside-panel accent">
+                <p class="eyebrow">Leitura rápida</p>
+                <p class="aside-title">Se a equipa consegue explicar o fluxo com clareza, já está no caminho certo.</p>
+              </div>
+      </aside>
+    </section>
+  
+        
+    <section id="capabilities" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Capacidades</p>
+        <h2>O que a operação precisa ter pronto</h2>
+      </div>
+      <div class="card-grid">
+        
+              <article class="feature-card">
+                <h3>Monitorização</h3>
+                <p>Sinaliza estado, falhas e atrasos em tempo útil.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Exportação de prova</h3>
+                <p>Permite recuperar evidência para auditoria e suporte.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Acesso por parceiro</h3>
+                <p>Mantém separação entre parceiros e escopos.</p>
+              </article>
+            
+              <article class="feature-card">
+                <h3>Resposta a incidentes</h3>
+                <p>Define quem faz o quê quando algo corre mal.</p>
+              </article>
+            
+      </div>
+    </section>
+  
+
+    <section id="dependencies" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Dependências</p>
+        <h2>Dependências de runtime mais comuns</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr><th scope="col">Área</th><th scope="col">O que observar</th></tr>
+          </thead>
+          <tbody>
+            
+                  <tr>
+                    <th scope="row">Webhooks</th>
+                    <td>Assinaturas, repetição e entrega.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Reconciliation</th>
+                    <td>Diferenças entre estado e eventos.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Audit export</th>
+                    <td>Retenção e formato do registo.</td>
+                  </tr>
+                
+                  <tr>
+                    <th scope="row">Partner isolation</th>
+                    <td>Escopo, credenciais e visibilidade.</td>
+                  </tr>
+                
+          </tbody>
+        </table>
+      </div>
+      
+    </section>
+  
+
+    <section id="failure" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Falhas</p>
+        <h2>Falhas que a equipa deve saber tratar</h2>
+      </div>
+      <div class="two-column-copy">
+        <div>
+          <p>Uma confirmação atrasada, uma instrução sem resposta ou um evento duplicado não devem quebrar a operação.</p><p>A prontidão existe para que a equipa continue a operar com clareza mesmo quando surgem exceções.</p>
+          
+        </div>
+        
+      </div>
+    </section>
+  
+
+    <section id="boundary" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Limite</p>
+        <h2>A fronteira financeira continua a ser do executor</h2>
+      </div>
+      <div class="boundary-layout">
+        <ul class="boundary-list">
+          <li>A Arkhe ajuda a equipa a operar, não a movimentar fundos.</li><li>O executor financeiro continua responsável pela liquidação e pelo evento final.</li><li>O desenho operacional precisa deixar isso claro para suporte, compliance e tecnologia.</li>
+        </ul>
+        
+      </div>
+    </section>
+  
+        <footer class="footer section-card">
+          <p>Arkhe Core orquestra fluxos de pagamento protegidos. O executor financeiro autorizado movimenta o dinheiro.</p>
+        </footer>
+      </main>
+    </div>
+    <script type="module" src="/docs/docs.js"></script>
+  </body>
+</html>

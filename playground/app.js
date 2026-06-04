@@ -561,7 +561,7 @@ function updateLinks() {
   const normalized = baseUrl.replace(/\/+$/g, '');
   el.scalarLink.href = `${normalized}/reference`;
   el.swaggerLink.href = `${normalized}/docs`;
-  el.flowMapLink.href = '../docs/playground-flow-map.md';
+  el.flowMapLink.href = '../docs/integration/webhooks.html';
   el.protectedPayDemoLink.href = '../pwa/';
 }
 
