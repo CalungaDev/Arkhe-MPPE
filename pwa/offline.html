@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <title>Arkhe Protected Pay Demo - Offline</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #0b1220;
+        color: #e5eefc;
+        font-family: Inter, system-ui, sans-serif;
+        padding: 24px;
+      }
+      .panel {
+        width: min(100%, 560px);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
+        background: rgba(16, 24, 39, 0.88);
+        padding: 20px;
+      }
+      p {
+        margin: 0;
+        line-height: 1.5;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 11px;
+        color: #94a3b8;
+      }
+      h1 {
+        margin: 8px 0 10px;
+        font-size: 1.5rem;
+      }
+      a {
+        color: #67e8f9;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="panel">
+      <p class="eyebrow">Offline fallback</p>
+      <h1>Arkhe Protected Pay Demo is offline.</h1>
+      <p>The app shell is available from cache. Reconnect to continue the guided escrow journey or open the Validation Console when network access returns.</p>
+      <p style="margin-top: 12px;"><a href="./">Reload demo</a></p>
+    </section>
+  </body>
+</html>

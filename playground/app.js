@@ -319,6 +319,7 @@ const el = {
   statusModelLink: document.getElementById('statusModelLink'),
   productBoundariesLink: document.getElementById('productBoundariesLink'),
   flowMapLink: document.getElementById('flowMapLink'),
+  protectedPayDemoLink: document.getElementById('protectedPayDemoLink'),
   resetDemoBtn: document.getElementById('resetDemoBtn'),
   guidedModeBtn: document.getElementById('guidedModeBtn'),
   advancedModeBtn: document.getElementById('advancedModeBtn'),
@@ -561,6 +562,7 @@ function updateLinks() {
   el.scalarLink.href = `${normalized}/reference`;
   el.swaggerLink.href = `${normalized}/docs`;
   el.flowMapLink.href = '../docs/playground-flow-map.md';
+  el.protectedPayDemoLink.href = '../pwa/';
 }
 
 function getBaseUrl() {

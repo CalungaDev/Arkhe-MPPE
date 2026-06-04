@@ -87,6 +87,7 @@ Arkhe Core is a non-custodial escrow engine for platforms, marketplaces, banks, 
 - [Domain status model](docs/domain/status-model.md)
 - [Future domain refactors](docs/domain/future-domain-refactors.md)
 - [Playground flow map](docs/playground-flow-map.md)
+- [Protected Pay Demo](docs/pwa-demo.md)
 - [Go-live checklist](docs/go-live-readiness-checklist.md)
 - [Production hardening](docs/security/production-hardening.md)
 
@@ -103,11 +104,12 @@ npm run start:dev
 
 When the API is up:
 
-- Arkhe Escrow Validation Console: `http://127.0.0.1:4174/?baseUrl=http://localhost:3000/api/v1&autoBootstrap=1`
+- Arkhe Escrow Validation Console: [playground/index.html](playground/index.html) or `http://localhost:3000/playground/`
+- Arkhe Protected Pay Demo: [pwa/index.html](pwa/index.html) or `http://localhost:3000/pwa/`
 - Swagger: `http://localhost:3000/api/v1/docs`
 - Scalar: `http://localhost:3000/api/v1/reference`
 
-## Validation Console
+## Validation Console and Protected Pay Demo
 
 The Arkhe Escrow Validation Console is a guided demo surface, not a payment UI. Its labels are intentionally explicit so the browser experience makes it clear when Arkhe emits instructions and when the authorized financial executor confirms funding, payout or refund.
 
@@ -120,7 +122,12 @@ It supports:
 - Dispute with release or refund resolution
 - Event timeline, ledger trail and final receipt
 
-See [docs/playground-flow-map.md](docs/playground-flow-map.md) for the action map and [docs/partner-guide.md](docs/partner-guide.md) for the partner-facing narrative.
+The Arkhe Protected Pay Demo is the simpler co-branded end-user journey. It uses the same escrow model, but trims the technical detail so a PSP can show a buyer-facing flow without exposing console-level diagnostics.
+
+Use the Validation Console when you need technical validation, state inspection, ledgers or API-level execution.
+Use the Protected Pay Demo when you want a guided, mobile-first flow that feels closer to a checkout or partner WebView.
+
+See [docs/playground-flow-map.md](docs/playground-flow-map.md) for the console action map, [docs/pwa-demo.md](docs/pwa-demo.md) for the PWA guide, and [docs/partner-guide.md](docs/partner-guide.md) for the partner-facing narrative.
 
 ## Core folders
 
@@ -133,5 +140,6 @@ src/
 prisma/
 docs/
 playground/
+pwa/
 sdk/
 ```

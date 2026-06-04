@@ -18,7 +18,8 @@ Arkhe does not receive, custody or move funds. It orchestrates state, rules, tec
 10. Authentication and security
 11. API reference
 12. Sandbox and Validation Console
-13. Go-live checklist
+13. Protected Pay Demo
+14. Go-live checklist
 
 ## Introduction
 
@@ -504,6 +505,24 @@ Use it to explain:
 - The authorized financial executor confirms funding, payout and refund.
 - Fulfillment events do not settle funds automatically.
 - The sandbox does not move real money.
+
+### Protected Pay Demo
+
+The Arkhe Protected Pay Demo is the lighter end-user surface for co-branded checkout-style journeys.
+
+It is designed to show:
+
+- a simple mobile-first escrow flow;
+- a buyer, merchant and financial executor journey without technical clutter;
+- the same non-custodial model, with Arkhe orchestrating state and instructions behind the scenes;
+- a clear distinction between the public demo and the Validation Console.
+
+Use the Protected Pay Demo when a PSP wants to show what the experience feels like for a buyer or merchant.
+
+Use the Validation Console when the audience needs technical details such as payloads, ledger entries, state inspection or operational diagnostics.
+
+Validation Console = operational and technical validation.
+Protected Pay Demo = simple end-user and co-branded flow experience.
 
 ## Go-live checklist
 

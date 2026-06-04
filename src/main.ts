@@ -2,6 +2,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
+import * as express from 'express';
+import { join } from 'node:path';
 
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -48,6 +50,11 @@ async function bootstrap() {
       exposedHeaders: ['Idempotency-Key'],
     });
   }
+
+  const rootDir = process.cwd();
+  app.use('/docs', express.static(join(rootDir, 'docs')));
+  app.use('/playground', express.static(join(rootDir, 'playground')));
+  app.use('/pwa', express.static(join(rootDir, 'pwa')));
 
   app.setGlobalPrefix('api/v1');
 

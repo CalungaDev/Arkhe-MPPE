@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="description" content="Arkhe Protected Pay Demo" />
+    <title>Arkhe Protected Pay Demo</title>
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Protected payment demo</p>
+          <h1>Arkhe Protected Pay Demo</h1>
+          <p class="subtitle">A simple co-branded escrow journey powered by Arkhe Core.</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="resetButton" class="ghost-button" type="button">Reset demo</button>
+          <span id="connectivityBadge" class="badge">Online</span>
+        </div>
+      </header>
+
+      <section class="notice">
+        <p>Demo only. No real funds are moved. Money movement is performed by an authorized financial executor in real integrations.</p>
+      </section>
+
+      <nav class="link-row" aria-label="Demo links">
+        <a href="../playground/" target="_blank" rel="noreferrer">Open Validation Console</a>
+        <a id="apiDocsLink" href="#" target="_blank" rel="noreferrer">Open API Docs</a>
+        <a href="../docs/partner-guide.md" target="_blank" rel="noreferrer">Open Partner Guide</a>
+      </nav>
+
+      <section id="themePanel" class="theme-panel">
+        <div class="section-head">
+          <p class="eyebrow">Theme</p>
+          <h2>Choose a presentation</h2>
+        </div>
+        <div id="themePicker" class="segmented" role="tablist" aria-label="Theme selector"></div>
+      </section>
+
+      <section id="screenHome" class="screen">
+        <div class="intro">
+          <p class="eyebrow">Journey</p>
+          <h2>One guided flow from creation to completion.</h2>
+          <p id="homeCopy" class="body-copy"></p>
+        </div>
+
+        <div class="start-grid" aria-label="Start flow actions">
+          <button class="primary-button" data-flow="release" type="button">Start release flow</button>
+          <button class="primary-button" data-flow="refund" type="button">Start refund flow</button>
+          <button class="primary-button" data-flow="dispute" type="button">Start dispute flow</button>
+        </div>
+
+        <section class="flow-preview" aria-label="Flow preview">
+          <p class="eyebrow">What the PSP sees</p>
+          <ol id="flowPreview" class="step-preview"></ol>
+        </section>
+      </section>
+
+      <section id="screenFlow" class="screen hidden" aria-live="polite">
+        <div class="flow-meta">
+          <div>
+            <p id="stepCounter" class="eyebrow">Step 1 of 8</p>
+            <h2 id="stepTitle">Create protected transaction</h2>
+          </div>
+          <span id="statusPill" class="status-pill">PENDING_DEPOSIT</span>
+        </div>
+
+        <div class="transaction-panel">
+          <div class="amount-block">
+            <p class="label">Amount</p>
+            <p id="amountValue" class="amount">-</p>
+          </div>
+          <div class="meta-grid">
+            <div>
+              <p class="label">Current actor</p>
+              <p id="actorValue" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">What happens now</p>
+              <p id="summaryValue" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Status before</p>
+              <p id="beforeValue" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Status after</p>
+              <p id="afterValue" class="value">-</p>
+            </div>
+          </div>
+          <p class="small-note">Arkhe Core does not move funds. The financial executor performs and confirms money movement.</p>
+          <p class="small-note">PaymentInstruction is an auditable technical instruction.</p>
+          <p id="sourceValue" class="source-line">Demo-only state</p>
+        </div>
+
+        <div class="action-stack">
+          <button id="primaryAction" class="primary-button" type="button">Continue</button>
+          <button id="secondaryAction" class="secondary-button hidden" type="button">Secondary action</button>
+        </div>
+
+        <p class="console-link">View technical details in <a href="../playground/" target="_blank" rel="noreferrer">Validation Console</a>.</p>
+      </section>
+
+      <section id="screenDecision" class="screen hidden" aria-live="polite">
+        <div class="flow-meta">
+          <div>
+            <p id="decisionCounter" class="eyebrow">Step 5 of 8</p>
+            <h2 id="decisionTitle">Resolve the dispute</h2>
+          </div>
+          <span id="decisionStatusPill" class="status-pill">DISPUTED</span>
+        </div>
+
+        <div class="transaction-panel">
+          <p id="decisionCopy" class="body-copy"></p>
+          <div class="decision-actions">
+            <button id="resolveSellerButton" class="primary-button" type="button">Resolve to seller</button>
+            <button id="resolveBuyerButton" class="ghost-button" type="button">Refund buyer</button>
+          </div>
+          <p class="small-note">Arkhe emits the corresponding instruction after the resolver chooses an outcome.</p>
+          <p class="small-note">The authorized financial executor still confirms the money movement.</p>
+        </div>
+      </section>
+
+      <section id="screenReceipt" class="screen hidden" aria-live="polite">
+        <div class="receipt-panel">
+          <p id="receiptHeadline" class="eyebrow">Final receipt</p>
+          <h2 id="receiptTitle">Transaction completed</h2>
+          <p id="receiptSummary" class="body-copy"></p>
+
+          <div class="receipt-grid">
+            <div>
+              <p class="label">Amount</p>
+              <p id="receiptAmount" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Buyer</p>
+              <p id="receiptBuyer" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Merchant</p>
+              <p id="receiptMerchant" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Final status</p>
+              <p id="receiptStatus" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Financial executor reference</p>
+              <p id="receiptExecutorRef" class="value mono">-</p>
+            </div>
+            <div>
+              <p class="label">Arkhe transaction reference</p>
+              <p id="receiptArkheRef" class="value mono">-</p>
+            </div>
+            <div>
+              <p class="label">Completed at</p>
+              <p id="receiptCompletedAt" class="value">-</p>
+            </div>
+          </div>
+
+          <p class="receipt-copy">Funds movement confirmed by the authorized financial executor.</p>
+          <p class="receipt-copy">Arkhe Core orchestrated the escrow state, instruction and audit trail.</p>
+
+          <div class="receipt-actions">
+            <button class="primary-button" data-flow="release" type="button">Start new demo</button>
+            <button class="ghost-button" data-flow="refund" type="button">Try refund flow</button>
+            <button class="ghost-button" data-flow="dispute" type="button">Try dispute flow</button>
+            <a class="ghost-link" href="../playground/" target="_blank" rel="noreferrer">Open Validation Console</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
