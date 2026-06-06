@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, NotFoundException, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOkResponse, ApiOperation, ApiSecurity, ApiTags } from '@nestjs/swagger';
 import { Scopes } from '../../../common/decorators/scopes.decorator';
 import { Request } from 'express';
@@ -119,12 +119,12 @@ export class EscrowController {
   ) {
     const escrow = await this.escrowRepository.findByIdForPartner(partner.id, id);
     if (!escrow) {
-      throw new DomainError('ESCROW_NOT_FOUND', 'Transacao de escrow nao encontrada para o parceiro autenticado.');
+      throw new NotFoundException('Transacao de escrow nao encontrada para o parceiro autenticado.');
     }
 
     const instruction = await this.escrowRepository.findPaymentInstructionForPartner(partner.id, id, instructionId);
     if (!instruction) {
-      throw new DomainError('PAYMENT_INSTRUCTION_NOT_FOUND', 'PaymentInstruction nao encontrada para o escrow e parceiro autenticados.');
+      throw new NotFoundException('PaymentInstruction nao encontrada para o escrow e parceiro autenticados.');
     }
 
     return toPaymentInstructionResponse(instruction);

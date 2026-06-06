@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f766e" />
+    <meta name="description" content="Hosted WebView Experience for protected payments powered by Arkhe Core." />
+    <title>Arkhe Hosted WebView</title>
+    <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell" aria-live="polite">
+      <header class="topbar">
+        <div class="brand">
+          <p class="eyebrow">Hosted surface</p>
+          <h1 id="brandName">Arkhe Hosted WebView</h1>
+          <p id="brandCopy" class="lede">
+            A mobile-first protected payment surface opened inside a PSP app or portal.
+          </p>
+        </div>
+        <div class="topbar-meta">
+          <span id="sessionBadge" class="badge">Validating</span>
+          <button id="returnButton" class="ghost-button hidden" type="button">Return to PSP</button>
+        </div>
+      </header>
+
+      <section id="loadingScreen" class="panel">
+        <p class="eyebrow">Loading</p>
+        <h2>A carregar pagamento protegido...</h2>
+        <p class="body-copy">Validating the hosted session and loading the public escrow context.</p>
+      </section>
+
+      <section id="errorScreen" class="panel hidden">
+        <p class="eyebrow">Session issue</p>
+        <h2 id="errorTitle">This session expired.</h2>
+        <p id="errorCopy" class="body-copy">
+          This session expired. Return to your provider app to continue.
+        </p>
+      </section>
+
+      <section id="statusScreen" class="stack hidden">
+        <section class="panel status-panel">
+          <div class="status-head">
+            <div>
+              <p class="eyebrow">Public state</p>
+              <h2 id="statusTitle">Protected payment</h2>
+            </div>
+            <span id="statusPill" class="status-pill">Criado</span>
+          </div>
+
+          <div class="status-grid">
+            <div>
+              <p class="label">Amount</p>
+              <p id="amountValue" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Description</p>
+              <p id="descriptionValue" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Counterparty</p>
+              <p id="counterpartyValue" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Actor</p>
+              <p id="actorValue" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Expires</p>
+              <p id="expiresValue" class="value">-</p>
+            </div>
+            <div>
+              <p class="label">Session</p>
+              <p id="sessionValue" class="value mono">-</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <p class="eyebrow">Next actions</p>
+            <h2>Allowed actions</h2>
+          </div>
+          <div id="actionsRow" class="actions-row"></div>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <p class="eyebrow">Timeline</p>
+            <h2>Public history</h2>
+          </div>
+          <ol id="timelineList" class="timeline"></ol>
+        </section>
+
+        <section class="panel">
+          <div class="section-head">
+            <p class="eyebrow">Return</p>
+            <h2>Back to the PSP app</h2>
+          </div>
+          <p id="returnCopy" class="body-copy">
+            The PSP remains responsible for login, authentication and financial execution.
+          </p>
+          <div class="button-row">
+            <button id="openReturnButton" class="primary-button" type="button">Return to PSP</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

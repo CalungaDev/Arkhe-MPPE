@@ -1,0 +1,8 @@
+# Proposed endpoint for the Hosted WebView MVP.
+POST /public/hosted-sessions/short-lived-token/open-dispute
+Content-Type: application/json
+
+{
+  "category": "ITEM_NOT_RECEIVED",
+  "reason": "User opened a dispute from the hosted WebView."
+}

@@ -68,6 +68,7 @@ These are the official product surfaces for Arkhe Core. WebView and Payment Link
 **Difference from PWA demo**
 - PWA demo is a reference surface;
 - Hosted WebView is a product surface specification.
+- The live route for the hosted surface is separate from the PWA demo shell.
 
 **Difference from checkout**
 - it is not a generic checkout;
@@ -86,7 +87,7 @@ These are the official product surfaces for Arkhe Core. WebView and Payment Link
 - proof and receipt.
 
 **Status**
-- official surface, not yet a completed product implementation.
+- official surface, now represented by a dedicated hosted route and MVP specification.
 
 **Future MVP**
 - theming;

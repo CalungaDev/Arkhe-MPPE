@@ -53,9 +53,17 @@ async function bootstrap() {
   }
 
   const rootDir = process.cwd();
+  const httpServer = app.getHttpAdapter().getInstance() as express.Express;
   app.use('/docs', express.static(join(rootDir, 'docs')));
   app.use('/pwa', express.static(join(rootDir, 'pwa')));
-  app.getHttpAdapter().getInstance().get('/', (_req: Request, res: Response) => {
+  app.use('/hosted', express.static(join(rootDir, 'hosted')));
+  httpServer.get('/experience/sessions/:sessionId', (req: Request, res: Response) => {
+    const sessionId = String(req.params.sessionId ?? '').trim();
+    const token = String(req.query.token ?? '').trim();
+    const query = token ? `?sessionId=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(token)}` : `?sessionId=${encodeURIComponent(sessionId)}`;
+    res.redirect(`/hosted/${query}`);
+  });
+  httpServer.get('/', (_req: Request, res: Response) => {
     res.redirect('/docs/');
   });
 
