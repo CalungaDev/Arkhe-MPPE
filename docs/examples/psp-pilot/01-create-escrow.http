@@ -1,0 +1,16 @@
+POST /api/v1/escrows
+x-partner-id: 8d10b927-5aed-4695-8c98-db76efe17f9c
+x-api-key: {{apiKey}}
+Idempotency-Key: 9d67f9ef-a86b-442b-8a65-9ad69c0d9477
+Content-Type: application/json
+
+{
+  "externalReference": "psp-order-123",
+  "amountMinor": "50000",
+  "currency": "AOA",
+  "buyerReference": "buyer-001",
+  "sellerReference": "merchant-001",
+  "description": "Pagamento protegido para compra de equipamento",
+  "providerCode": "SANDBOX_PSP"
+}
+

@@ -1,5 +1,7 @@
 # Domain Status Model
 
+This archived document may contain older terminology. The current product positioning is PSP-first, non-custodial escrow orchestration.
+
 ## Overview
 
 Arkhe Core uses three related but different axes:
@@ -92,7 +94,7 @@ This sprint keeps the current persisted enum compatibility.
 
 ### Gaps and risk
 
-- Public docs and playground currently rely on internal enum values for compatibility.
+- Public docs currently rely on internal enum values for compatibility.
 - A future event-versioning layer would make the public event vocabulary safer to evolve.
 - `DISPUTE` should remain backward compatible until a migration plan exists.
 

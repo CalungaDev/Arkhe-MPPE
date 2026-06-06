@@ -1,5 +1,7 @@
 # Domain Glossary
 
+This archived document may contain older terminology. The current product positioning is PSP-first, non-custodial escrow orchestration.
+
 ## Arkhe Core
 
 The non-custodial escrow engine that orchestrates states, technical instructions, audit, reconciliation and partner isolation.

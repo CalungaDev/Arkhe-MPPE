@@ -1,0 +1,4 @@
+GET {{baseUrl}}/api/v1/escrows/{{escrowId}}/payment-instructions/{{instructionId}}
+x-partner-id: {{partnerId}}
+x-api-key: {{apiKey}}
+x-request-id: req-get-pi-01

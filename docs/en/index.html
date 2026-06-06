@@ -46,8 +46,16 @@
               <a href="/docs/en/operations/readiness.html">Operational readiness</a>
             
               <a href="/docs/en/partners/psp-guide.html">PSP guide</a>
+              <a href="/docs/partners/psp-pilot-technical-contract.md">PSP Pilot Technical Contract</a>
+              <a href="/docs/partners/psp-pilot-e2e-flow.md">PSP Pilot E2E Flow</a>
+              <a href="/docs/partners/psp-pilot-payload-examples.md">PSP Pilot Payload Examples</a>
+              <a href="/docs/partners/psp-pilot-webhooks-and-events.md">PSP Pilot Webhooks &amp; Events</a>
+              <a href="/docs/partners/psp-pilot-event-state-action-matrix.md">PSP Pilot Event-State-Action Matrix</a>
             
               <a href="/docs/en/partners/marketplace-guide.html">Marketplace guide</a>
+              <a href="/docs/integration/idempotency-and-retries.md">Idempotency and retries</a>
+              <a href="/docs/integration/error-catalog.md">Error catalog</a>
+              <a href="/docs/operations/psp-pilot-reconciliation.md">PSP Pilot Reconciliation</a>
             
       </div>
     </nav>
@@ -56,8 +64,7 @@
     <div class="sidebar-panel">
       <p class="eyebrow">Surfaces</p>
       <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">API Reference</a>
-      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Buyer-facing Demo</a>
-      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Technical Validation Console</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Reference surface</a>
       <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Swagger fallback</a>
     </div>
   
@@ -168,6 +175,60 @@
       </div>
     </section>
   
+
+    <section id="experiences" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Experiences</p>
+        <h2>The three essential UX surfaces</h2>
+      </div>
+      <div class="card-grid">
+        <article class="feature-card">
+          <h3>PSP Native Experience</h3>
+          <p>Arkhe powers the protected flow inside the PSP app or portal.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Hosted WebView Experience</h3>
+          <p>Reference hosted flow for fast pilots and partner embedding.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Protected Payment Link / QR</h3>
+          <p>Shareable entry point for merchant and assisted operations.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="core" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Core</p>
+        <h2>The core building blocks</h2>
+      </div>
+      <div class="card-grid">
+        <article class="feature-card"><h3>Escrow lifecycle</h3><p>State machine, release, refund and dispute.</p></article>
+        <article class="feature-card"><h3>Payment instructions</h3><p>Technical commands sent to the PSP adapter.</p></article>
+        <article class="feature-card"><h3>Webhooks</h3><p>Inbound authoritative events from the payment partner.</p></article>
+        <article class="feature-card"><h3>Audit, ledger and reconciliation</h3><p>Logical proof, traceability and state alignment.</p></article>
+      </div>
+    </section>
+
+    <section id="integration" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Integration</p>
+        <h2>PSP responsibilities vs Arkhe responsibilities</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr><th scope="col">Responsibility</th><th scope="col">PSP</th><th scope="col">Arkhe</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Licensing, KYC/KYB, wallet, settlement</th><td>Owns</td><td>Does not own</td></tr>
+            <tr><th scope="row">Escrow lifecycle, rules, instructions</th><td>Consumes</td><td>Owns</td></tr>
+            <tr><th scope="row">Events, webhooks, audit, reconciliation</th><td>Provides/consumes</td><td>Owns/operates</td></tr>
+            <tr><th scope="row">Final UX</th><td>Owns</td><td>Provides reference surfaces</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <section id="boundary" class="section-card" data-searchable="true">
       <div class="section-heading">
@@ -320,9 +381,8 @@
             
               <a class="nav-tile" href="/docs/en/integration/escrow-lifecycle.html">Escrow lifecycle</a>
             
-              <a class="nav-tile" href="/pwa/" target="_blank" rel="noreferrer">Buyer-facing Demo</a>
+              <a class="nav-tile" href="/pwa/" target="_blank" rel="noreferrer">Reference surface</a>
             
-              <a class="nav-tile" href="/playground/" target="_blank" rel="noreferrer">Technical Validation Console</a>
             
               <a class="nav-tile" href="/api/v1/reference" target="_blank" rel="noreferrer">API Reference</a>
             

@@ -4,7 +4,7 @@
 
 Arkhe Core is structurally strong and commercially explainable. The core engine is coherent, the product boundary is now explicit, and the main surfaces are aligned around a single front door in [`docs/index.html`](../docs/index.html) and the redirect in [`src/main.ts`](../src/main.ts).
 
-The product is ready to be shown to PSPs and partners as a serious escrow orchestration platform. It is not yet fully ready to be presented as a polished external launch without caveats, mainly because there is still visible surface redundancy between the portal, the validation console, the PWA, Scalar, and Swagger.
+The product is ready to be shown to PSPs and partners as a serious escrow orchestration platform. It is not yet fully ready to be presented as a polished external launch without caveats, mainly because there is still visible surface redundancy between the portal, the PWA, Scalar, and Swagger.
 
 ## What The Product Is
 
@@ -34,12 +34,11 @@ This is reflected in:
 
 - `docs/index.html` is now the main front door.
 - `pwa/index.html` is the buyer-facing co-branded demo.
-- `playground/index.html` is the technical validation console.
 - Swagger and Scalar remain technical references, but they are no longer the primary story.
 
 ### Operational setup
 
-- `setup.bat` now opens the docs portal first, then the PWA and the validation console.
+- `setup.bat` now boots the core and avoids auto-opening extra surfaces.
 - Redis and Postgres are real runtime dependencies, not optional decoration.
 
 ## Scorecard
@@ -68,16 +67,16 @@ This is reflected in:
 
 - A claim of polished external launch parity with Stripe-level docs and surface consistency.
 - A commitment that the product is "one click simple" for first-time users.
-- A presentation that hides technical duality between portal, console, and API reference.
+- A presentation that hides technical duality between portal, PWA, and API reference.
 
 ## Confusion Sources
 
 The main confusion is not the engine itself. It is the number of visible surfaces.
 
-1. The docs portal, validation console, PWA, Scalar, and Swagger all existed as meaningful entry points.
+1. The docs portal, PWA, Scalar, and Swagger all existed as meaningful entry points.
 2. The old documentation narrative over-explained future packaging labels and under-explained what is actually implemented.
 3. The API reference still exposes two renderer styles, which is technically useful but cognitively noisy.
-4. The validation console and PWA solve different problems, but they can look like competing demos unless the hierarchy is obvious.
+4. The PWA can look like a competing demo unless the hierarchy is obvious.
 
 The current code has improved this materially, but the mental model still needs one sentence in every entry surface: Arkhe is the engine, the portal is the front door, the PWA is the demo, and the console is the proof surface.
 
@@ -94,7 +93,7 @@ The current code has improved this materially, but the mental model still needs 
 ### Weak points
 
 - The visual system is not fully unified across portal, console, and demo.
-- The docs portal is clean, but the validation console still feels like a separate world.
+- The docs portal is clean, but the PWA still feels like a separate world.
 - Swagger and Scalar are both useful, but together they widen the perception of fragmentation.
 - Some older docs still mention compatibility and future-state vocabulary that needs careful reading.
 
@@ -117,7 +116,7 @@ Best presentation path:
 1. Open `docs/index.html`.
 2. Explain the non-custodial model.
 3. Show the PWA for buyer-facing comprehension.
-4. Show the validation console for proof of mechanics.
+4. Show the core-backed product surfaces for proof of mechanics.
 5. Use Scalar as the main technical reference, Swagger only if needed.
 
 This is a good partner demo flow because it respects different audiences instead of forcing them through the same surface.
@@ -134,7 +133,6 @@ Keep the current architecture. Do not collapse the demo surfaces into one tool. 
 
 - keep `docs/` as the front door;
 - keep `pwa/` as the buyer-facing demo;
-- keep `playground/` as the technical validation console;
 - keep Scalar as the main API reference;
 - keep Swagger as fallback.
 

@@ -288,7 +288,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               },
               body: JSON.stringify({
                 providerEventId: randomId('provider'),
-                reason: 'Buyer-facing Demo funding confirmation.',
+                reason: 'Reference Demo funding confirmation.',
               }),
             },
           );
@@ -348,7 +348,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               'x-api-key': config.apiKey,
             },
             body: JSON.stringify({
-              reason: payload.reason || 'Buyer-facing Demo delivery confirmation.',
+              reason: payload.reason || 'Reference Demo delivery confirmation.',
               deliveryOtp: payload.deliveryOtp || undefined,
             }),
           });
@@ -441,7 +441,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               },
               body: JSON.stringify({
                 providerEventId: randomId('provider'),
-                reason: 'Buyer-facing Demo payout confirmation.',
+                reason: 'Reference Demo payout confirmation.',
               }),
             },
           );
@@ -566,7 +566,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               },
               body: JSON.stringify({
                 providerEventId: randomId('provider'),
-                reason: 'Buyer-facing Demo refund confirmation.',
+                reason: 'Reference Demo refund confirmation.',
               }),
             },
           );
@@ -671,7 +671,7 @@ export function createProtectedPayApiClient(initialConfig = {}) {
               resolution: payload.resolution || 'RELEASE',
               providerCode: payload.providerCode || config.providerCode,
               reason: payload.reason || undefined,
-              decisionSummary: payload.decisionSummary || 'Buyer-facing Demo dispute resolution.',
+              decisionSummary: payload.decisionSummary || 'Reference Demo dispute resolution.',
               decisionEvidenceUrls: payload.evidenceUrls || undefined,
             }),
           });

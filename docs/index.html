@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f4efe6" />
-    <meta name="description" content="Arkhe Core é um motor de orquestração de pagamento protegido e escrow non-custodial." />
+    <meta name="description" content="Arkhe Core é um motor de orquestração de pagamento protegido, PSP-first e non-custodial." />
     <title>Arkhe Core | Portal de documentação</title>
     <link rel="icon" href="/pwa/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/docs/docs.css" />
@@ -23,7 +23,22 @@
       <a class="language-switcher-link is-active" href="/docs/" aria-current="page">Português</a>
       <a class="language-switcher-link" href="/docs/en/">English</a>
     </div>
-  
+    <nav class="doc-nav" aria-label="Navegação da página">
+      <div class="doc-nav-group">
+        <span class="doc-nav-label">Product</span>
+        <a href="/docs/product/psp-vs-arkhe-responsibilities.md">PSP vs Arkhe responsibilities</a>
+        <a href="/docs/product/glossary.md">Glossary</a>
+        <a href="/docs/product/psp-native-ux-kit.md">PSP Native UX Kit</a>
+        <a href="/docs/product/psp-native-screens.md">PSP Native Screens</a>
+        <a href="/docs/product/psp-native-copy.md">PSP Native Copy</a>
+        <a href="/docs/product/psp-native-api-map.md">PSP Native API Map</a>
+        <a href="/docs/product/psp-native-actor-variants.md">PSP Native Actor Variants</a>
+        <a href="/docs/product/ux-language.md">UX language</a>
+        <a href="/docs/product/essential-experiences.md">Essential experiences</a>
+        <a href="/docs/product/public-status-map.md">Public status map</a>
+        <a href="/docs/product/scope-decisions.md">Scope decisions</a>
+      </div>
+    </nav>
         
     <nav class="doc-nav" aria-label="Navegação da página">
       <div class="doc-nav-group">
@@ -34,10 +49,13 @@
               <a href="/docs/product/why-escrow.html">O problema</a>
             
               <a href="/docs/product/non-custodial-model.html">O que a Arkhe faz</a>
-            
+              <a href="/docs/product/psp-native-ux-kit.md">PSP Native UX Kit</a>
+              
               <a href="/docs/integration/overview.html">Visão geral da integração</a>
             
               <a href="/docs/integration/escrow-lifecycle.html">Ciclo escrow</a>
+              <a href="/docs/integration/idempotency-and-retries.md">Idempotency and retries</a>
+              <a href="/docs/integration/error-catalog.md">Error catalog</a>
             
               <a href="/docs/integration/webhooks.html">Webhooks</a>
             
@@ -48,6 +66,14 @@
               <a href="/docs/partners/psp-guide.html">Guia para PSPs</a>
             
               <a href="/docs/partners/marketplace-guide.html">Guia para marketplaces</a>
+              <a href="/docs/partners/psp-pilot-technical-contract.md">PSP Pilot Technical Contract</a>
+              <a href="/docs/partners/psp-pilot-e2e-flow.md">PSP Pilot E2E Flow</a>
+              <a href="/docs/partners/psp-pilot-payload-examples.md">PSP Pilot Payload Examples</a>
+              <a href="/docs/partners/psp-pilot-webhooks-and-events.md">PSP Pilot Webhooks &amp; Events</a>
+              <a href="/docs/partners/psp-pilot-event-state-action-matrix.md">PSP Pilot Event-State-Action Matrix</a>
+              <a href="/docs/partners/psp-native-implementation-blueprint.md">PSP Native Implementation Blueprint</a>
+              <a href="/docs/partners/psp-native-pilot-checklist.md">PSP Native Pilot Checklist</a>
+              <a href="/docs/operations/psp-pilot-reconciliation.md">PSP Pilot Reconciliation</a>
             
       </div>
     </nav>
@@ -56,8 +82,7 @@
     <div class="sidebar-panel">
       <p class="eyebrow">Superfícies</p>
       <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
-      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Demo buyer-facing</a>
-      <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">Console de validação técnica</a>
+      <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">Reference surface</a>
       <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">Fallback Swagger</a>
     </div>
   
@@ -67,8 +92,8 @@
     <section id="hero" class="hero section-card">
       <div class="hero-copy">
         <p class="eyebrow">Arkhe Core</p>
-        <h1>Orquestração escrow non-custodial para pagamentos protegidos.</h1>
-        <p class="lede">A Arkhe ajuda PSPs, marketplaces, fintechs e plataformas B2B a coordenar fluxos de pagamento protegidos sem custodiar fundos.</p>
+        <h1>Escrow orchestration non-custodial para PSPs.</h1>
+        <p class="lede">A Arkhe Core ajuda PSPs, bancos, gateways e plataformas digitais a lançar pagamentos protegidos sem construir infraestrutura de escrow from scratch.</p>
         <div class="cta-row" aria-label="Ações principais">
           
                 <a class="button button-primary" href="#problem">O problema</a>
@@ -81,18 +106,18 @@
                       <article class="signal-card">
                         <span class="eyebrow">Modelo</span>
                         <strong>Não-custodial</strong>
-                        <p>A Arkhe controla estado, regras, instruções e evidência. O executor autorizado movimenta o dinheiro.</p>
+                        <p>A Arkhe controla estado, regras, instruções e evidência. O PSP executa o pagamento e a liquidação.</p>
                       </article>
                     
                       <article class="signal-card">
                         <span class="eyebrow">Escopo</span>
-                        <strong>Pagamentos protegidos</strong>
-                        <p>Pensada para fluxos em que confiança, condição de entrega e auditoria precisam ficar explícitas.</p>
+                        <strong>Protected payment lifecycle</strong>
+                        <p>Pensada para fluxos em que confiança, condição de entrega, auditoria e reconciliação precisam ficar explícitas.</p>
                       </article>
                     
                       <article class="signal-card">
                         <span class="eyebrow">Entrada</span>
-                        <strong>Portal primeiro</strong>
+                        <strong>PSP-first</strong>
                         <p>Scalar é a referência principal da API. O Swagger fica como fallback para quem precisar.</p>
                       </article>
                     
@@ -168,6 +193,60 @@
       </div>
     </section>
   
+
+    <section id="experiences" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Experiences</p>
+        <h2>The three official product surfaces</h2>
+      </div>
+      <div class="card-grid">
+        <article class="feature-card">
+          <h3>PSP Native Experience</h3>
+          <p>Arkhe powers the protected flow inside the PSP app or portal.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Hosted WebView Experience</h3>
+          <p>Official hosted surface, still specification only.</p>
+        </article>
+        <article class="feature-card">
+          <h3>Protected Payment Link / QR</h3>
+          <p>Official shareable entry point, still specification only.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="core" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Core</p>
+        <h2>The core building blocks</h2>
+      </div>
+      <div class="card-grid">
+        <article class="feature-card"><h3>Escrow lifecycle</h3><p>State machine, release, refund and dispute.</p></article>
+        <article class="feature-card"><h3>Payment instructions</h3><p>Technical commands sent to the PSP adapter.</p></article>
+        <article class="feature-card"><h3>Webhooks</h3><p>Inbound authoritative events from the payment partner.</p></article>
+        <article class="feature-card"><h3>Audit, ledger and reconciliation</h3><p>Logical proof, traceability and state alignment.</p></article>
+      </div>
+    </section>
+
+    <section id="integration" class="section-card" data-searchable="true">
+      <div class="section-heading">
+        <p class="eyebrow">Integration</p>
+        <h2>PSP responsibilities vs Arkhe responsibilities</h2>
+      </div>
+      <div class="table-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr><th scope="col">Responsibility</th><th scope="col">PSP</th><th scope="col">Arkhe</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Licensing, KYC/KYB, wallet, settlement</th><td>Owns</td><td>Does not own</td></tr>
+            <tr><th scope="row">Escrow lifecycle, rules, instructions</th><td>Consumes</td><td>Owns</td></tr>
+            <tr><th scope="row">Events, webhooks, audit, reconciliation</th><td>Provides/consumes</td><td>Owns/operates</td></tr>
+            <tr><th scope="row">UX final</th><td>Owns</td><td>Provides reference surfaces</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <section id="boundary" class="section-card" data-searchable="true">
       <div class="section-heading">
@@ -311,22 +390,34 @@
               <a class="nav-tile" href="/docs/product/why-escrow.html">O problema</a>
             
               <a class="nav-tile" href="/docs/product/non-custodial-model.html">Modelo não-custodial</a>
+              <a class="nav-tile" href="/docs/product/psp-native-ux-kit.md">PSP Native UX Kit</a>
             
               <a class="nav-tile" href="/docs/integration/overview.html">Visão geral da integração</a>
+              <a class="nav-tile" href="/docs/product/psp-native-screens.md">PSP Native Screens</a>
             
               <a class="nav-tile" href="/docs/partners/psp-guide.html">Guia para PSPs</a>
+              <a class="nav-tile" href="/docs/partners/psp-pilot-technical-contract.md">PSP Pilot Technical Contract</a>
+              <a class="nav-tile" href="/docs/partners/psp-pilot-e2e-flow.md">PSP Pilot E2E Flow</a>
+              <a class="nav-tile" href="/docs/partners/psp-pilot-webhooks-and-events.md">PSP Pilot Webhooks &amp; Events</a>
+              <a class="nav-tile" href="/docs/product/psp-native-copy.md">PSP Native Copy</a>
             
               <a class="nav-tile" href="/docs/partners/marketplace-guide.html">Guia para marketplaces</a>
+              <a class="nav-tile" href="/docs/product/psp-native-api-map.md">PSP Native API Map</a>
             
               <a class="nav-tile" href="/docs/integration/escrow-lifecycle.html">Ciclo escrow</a>
+              <a class="nav-tile" href="/docs/integration/idempotency-and-retries.md">Idempotency and retries</a>
+              <a class="nav-tile" href="/docs/integration/error-catalog.md">Error catalog</a>
+              <a class="nav-tile" href="/docs/partners/psp-pilot-payload-examples.md">PSP Pilot Payload Examples</a>
+              <a class="nav-tile" href="/docs/product/psp-native-actor-variants.md">PSP Native Actor Variants</a>
             
-              <a class="nav-tile" href="/pwa/" target="_blank" rel="noreferrer">Demo buyer-facing</a>
+              <a class="nav-tile" href="/pwa/" target="_blank" rel="noreferrer">Reference surface</a>
             
-              <a class="nav-tile" href="/playground/" target="_blank" rel="noreferrer">Console de validação técnica</a>
             
               <a class="nav-tile" href="/api/v1/reference" target="_blank" rel="noreferrer">Referência da API</a>
             
               <a class="nav-tile" href="/api/v1/docs" target="_blank" rel="noreferrer">Fallback Swagger</a>
+              <a class="nav-tile" href="/docs/partners/psp-pilot-event-state-action-matrix.md">PSP Pilot Event-State-Action Matrix</a>
+              <a class="nav-tile" href="/docs/operations/psp-pilot-reconciliation.md">PSP Pilot Reconciliation</a>
             
       </div>
     </section>

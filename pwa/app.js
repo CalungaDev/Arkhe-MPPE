@@ -437,7 +437,7 @@ function buildDraft() {
     currency: 'EUR',
     buyerReference: 'buyer_demo_001',
     sellerReference: 'merchant_demo_001',
-    description: 'Buyer-facing Demo transaction',
+    description: 'Reference Demo transaction',
     escrowStrategy: 'STANDARD',
     providerCode: 'SANDBOX_PSP',
   };
@@ -448,7 +448,7 @@ function syncTransaction(result) {
   state.instruction = result.instruction || state.instruction;
   state.lastSource = result.source || state.lastSource;
   if (result.warning) {
-    state.notice = 'Demo-only fallback';
+    state.notice = 'Reference-demo fallback';
   } else {
     state.notice = null;
   }
@@ -517,7 +517,7 @@ function renderFlow() {
   el.summaryValue.textContent = step.summary;
   el.beforeValue.textContent = step.statusBefore;
   el.afterValue.textContent = step.statusAfter;
-  el.sourceValue.textContent = `${state.lastSource === 'sandbox' ? 'Sandbox' : state.lastSource === 'backend' ? 'Backend' : 'Demo-only'} state`;
+          el.sourceValue.textContent = `${state.lastSource === 'sandbox' ? 'Sandbox' : state.lastSource === 'backend' ? 'Backend' : 'Reference-demo'} state`;
   el.primaryAction.textContent = step.actionLabel;
 
   const isDecision = step.action === 'decision';
@@ -616,7 +616,7 @@ async function runStep() {
     const result = await api.confirmFunding(state.transaction);
     syncTransaction(result);
   } else if (stepId === 'markDelivered') {
-    const result = await api.markDelivered(state.transaction, { reason: 'Delivered in the Buyer-facing Demo.' });
+      const result = await api.markDelivered(state.transaction, { reason: 'Delivered in the Reference Demo.' });
     syncTransaction(result);
   } else if (stepId === 'confirmDelivery') {
     const result = await api.confirmDelivery(state.transaction);

@@ -106,6 +106,30 @@ export class EscrowController {
     return instructions.map(toPaymentInstructionResponse);
   }
 
+  @Get(':id/payment-instructions/:instructionId')
+  @Scopes('escrows:read')
+  @ApiOperation({ summary: 'Retrieve a single payment instruction belonging to the authenticated partner and escrow.' })
+  @ApiHeader({ name: 'x-partner-id', required: true })
+  @ApiHeader({ name: 'x-api-key', required: true })
+  @ApiOkResponse({ type: PaymentInstructionResponseDto })
+  async getPaymentInstruction(
+    @CurrentPartnerContext() partner: CurrentPartner,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('instructionId', new ParseUUIDPipe()) instructionId: string,
+  ) {
+    const escrow = await this.escrowRepository.findByIdForPartner(partner.id, id);
+    if (!escrow) {
+      throw new DomainError('ESCROW_NOT_FOUND', 'Transacao de escrow nao encontrada para o parceiro autenticado.');
+    }
+
+    const instruction = await this.escrowRepository.findPaymentInstructionForPartner(partner.id, id, instructionId);
+    if (!instruction) {
+      throw new DomainError('PAYMENT_INSTRUCTION_NOT_FOUND', 'PaymentInstruction nao encontrada para o escrow e parceiro autenticados.');
+    }
+
+    return toPaymentInstructionResponse(instruction);
+  }
+
   @Get(':id/ledger')
   @Scopes('escrows:read')
   @ApiOperation({ summary: 'List the escrow technical ledger entries for the authenticated partner.' })

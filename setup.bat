@@ -7,191 +7,108 @@ cd /d "%~dp0"
 set "NO_PAUSE=0"
 if /i "%~1"=="--no-pause" set "NO_PAUSE=1"
 
-for /f %%e in ('echo prompt $E^| cmd') do set "ESC=%%e"
-set "C_RESET=%ESC%[0m"
-set "C_CYAN=%ESC%[96m"
-set "C_YELLOW=%ESC%[93m"
-set "C_GREEN=%ESC%[92m"
-set "C_RED=%ESC%[91m"
-set "C_GRAY=%ESC%[90m"
-
-call :print_cyan "--- Arkhe Core Infrastructure Setup ---"
-
-call :section "Docker Orchestration"
+call :section "Arkhe Core Setup"
 
 where docker >nul 2>&1
 if errorlevel 1 (
-  call :print_red "ERRO: Docker Desktop não detectado. Por favor, abre o Docker."
+  call :print_red "ERRO: Docker Desktop nao detectado."
   call :pause_if_needed
   exit /b 1
 )
 
 docker info >nul 2>&1
 if errorlevel 1 (
-  call :print_red "ERRO: Docker Desktop não detectado. Por favor, abre o Docker."
-  call :pause_if_needed
-  exit /b 1
+  call :print_yellow "Docker nao esta pronto. Tentando abrir o Docker Desktop..."
+  call :start_docker_desktop
+  call :wait_for_docker
+  if errorlevel 1 (
+    call :print_red "ERRO: Docker Desktop nao ficou disponivel."
+    call :pause_if_needed
+    exit /b 1
+  )
 )
 
-set "COMPOSE_MODE="
-docker-compose version >nul 2>&1
-if not errorlevel 1 set "COMPOSE_MODE=legacy"
-if not defined COMPOSE_MODE (
-  docker compose version >nul 2>&1
-  if not errorlevel 1 set "COMPOSE_MODE=plugin"
-)
-
-if not defined COMPOSE_MODE (
-  call :print_red "ERRO: Docker Compose não detectado. Verifica a instalação do Docker Desktop."
-  call :pause_if_needed
-  exit /b 1
-)
-
-if /i "%COMPOSE_MODE%"=="legacy" (
-  docker-compose up -d
-) else (
-  docker compose up -d
-)
+set "COMPOSE_CMD=docker compose"
+docker compose version >nul 2>&1
 if errorlevel 1 (
-  call :print_red "ERRO: Falha ao executar docker compose up -d."
+  docker-compose version >nul 2>&1
+  if errorlevel 1 (
+    call :print_red "ERRO: Docker Compose nao detectado."
+    call :pause_if_needed
+    exit /b 1
+  )
+  set "COMPOSE_CMD=docker-compose"
+)
+
+call :section "Docker"
+%COMPOSE_CMD% up -d
+if errorlevel 1 (
+  call :print_red "ERRO: Falha ao subir a stack Docker."
   call :pause_if_needed
   exit /b 1
 )
 
-<nul set /p="Aguardando healthcheck do container arkhe-core-postgres"
-set "PG_STATUS="
+call :section "Postgres"
 set /a WAIT_CYCLES=0
-
 :wait_health
-set "PG_STATUS="
-for /f "usebackq delims=" %%S in (`docker inspect --format "{{.State.Health.Status}}" arkhe-core-postgres 2^>nul`) do (
-  set "PG_STATUS=%%S"
-)
-
+for /f "usebackq delims=" %%S in (`docker inspect --format "{{.State.Health.Status}}" arkhe-core-postgres 2^>nul`) do set "PG_STATUS=%%S"
 if /i "!PG_STATUS!"=="healthy" goto postgres_ready
-
 set /a WAIT_CYCLES+=1
 if !WAIT_CYCLES! GTR 180 (
-  call :print_red ""
-  call :print_red "ERRO: Timeout no healthcheck do container arkhe-core-postgres."
+  call :print_red "ERRO: Timeout no healthcheck do Postgres."
   call :pause_if_needed
   exit /b 1
 )
-
-<nul set /p="%C_GRAY%.%C_RESET%"
 timeout /t 2 /nobreak >nul
 goto wait_health
 
 :postgres_ready
-call :print_green ""
 call :print_green "Postgres healthy."
-
-call :section "Node.js e Dependencias"
 
 where node >nul 2>&1
 if errorlevel 1 (
-  call :print_red "ERRO: Node.js não detectado. Instala o Node.js antes de continuar."
+  call :print_red "ERRO: Node.js nao detectado."
   call :pause_if_needed
   exit /b 1
 )
 
+call :section "Dependencies"
 call npm install
 if errorlevel 1 (
-  call :print_red "ERRO: Falha ao instalar dependências com npm install."
+  call :print_red "ERRO: npm install falhou."
   call :pause_if_needed
   exit /b 1
 )
-
-call :section "Prisma e Base de Dados"
 
 if not exist ".env" (
   if not exist ".env.example" (
-    call :print_red "ERRO: .env.example não encontrado. Não foi possível criar o .env."
+    call :print_red "ERRO: .env.example nao encontrado."
     call :pause_if_needed
     exit /b 1
   )
   copy /y ".env.example" ".env" >nul
-  if errorlevel 1 (
-    call :print_red "ERRO: Falha ao criar .env a partir de .env.example."
-    call :pause_if_needed
-    exit /b 1
-  )
-  call :print_green ".env criado a partir de .env.example."
 )
 
-call :section "Ajustes de Demo Local"
-
-powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "$path = '.env';" ^
-  "$content = Get-Content $path -ErrorAction Stop;" ^
-  "$updates = [ordered]@{" ^
-  "  'ENABLE_API_DOCS' = 'true';" ^
-  "  'OPS_INTERNAL_API_KEY' = 'change-this-in-local-dev';" ^
-  "};" ^
-  "foreach ($key in $updates.Keys) {" ^
-  "  if ($content -match \"(?m)^$key=\") {" ^
-  "    $content = $content -replace \"(?m)^$key=.*$\", \"$key=$($updates[$key])\";" ^
-  "  } else {" ^
-  "    $content += \"$key=$($updates[$key])\";" ^
-  "  }" ^
-  "}" ^
-  "Set-Content -Path $path -Value $content -Encoding UTF8"
-if errorlevel 1 (
-  call :print_red "ERRO: Falha ao ajustar .env para demo local."
-  call :pause_if_needed
-  exit /b 1
-)
-
-call :print_green "Demo local ajustada: portal de docs e chave interna configurada."
-
-findstr /b /c:"CORS_ORIGIN=" ".env" >nul 2>&1
-if errorlevel 1 (
-  >> ".env" echo CORS_ORIGIN=*
-  call :print_green "CORS_ORIGIN=* adicionado para permitir a demo local."
-)
-
+call :section "Prisma"
 call npx prisma generate
 if errorlevel 1 (
-  call :print_red "ERRO: Falha no npx prisma generate."
+  call :print_red "ERRO: prisma generate falhou."
   call :pause_if_needed
   exit /b 1
 )
 
 call npx prisma migrate dev --name init
 if errorlevel 1 (
-  call :print_red "ERRO: Falha no npx prisma migrate dev --name init."
-  call :print_red "Verifica se a DATABASE_URL no .env está correta: postgresql://arkhe:arkhe_password@localhost:5433/arkhe_core"
-  call :print_red "Se o erro for P1000 com credenciais corretas, o volume antigo do Postgres pode estar com outro utilizador/password."
-  call :print_red "Executa: docker compose down -v  &&  docker compose up -d"
+  call :print_red "ERRO: prisma migrate dev falhou."
   call :pause_if_needed
   exit /b 1
 )
 
-call :section "Inicializacao da API"
-call :print_green "Ambiente pronto. Iniciando aplicação..."
-
-call :section "Abertura Automatica"
-set "ROOT_DIR=%~dp0"
-set "PLAYGROUND_PORT=4174"
-start "" powershell -NoProfile -WindowStyle Hidden -Command "Set-Location '%ROOT_DIR%'; node scripts/serve-playground.mjs"
-start "" powershell -NoProfile -WindowStyle Hidden -Command ^
-  "$ErrorActionPreference='Stop';" ^
-  "$health='http://localhost:3000/api/v1/ops/health/live';" ^
-  "for ($i=0; $i -lt 180; $i++) {" ^
-  "  try { if ((Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 $health).StatusCode -eq 200) { break } } catch {}" ^
-  "  Start-Sleep -Seconds 2" ^
-  "}" ^
-  "Start-Process 'http://localhost:3000/docs/';" ^
-  "Write-Host '';" ^
-  "Write-Host 'Secondary links:';" ^
-  "Write-Host '  Buyer-facing Demo: http://localhost:3000/pwa/';" ^
-  "Write-Host '  Technical Validation Console: http://127.0.0.1:4174/?baseUrl=http://localhost:3000/api/v1&autoBootstrap=1';" ^
-  "Write-Host '  API reference (Scalar): http://localhost:3000/api/v1/reference';" ^
-  "Write-Host '  Swagger fallback: http://localhost:3000/api/v1/docs';"
-
+call :section "Start"
+call :print_green "Ambiente pronto. Iniciando o core..."
 call npm run start:dev
 if errorlevel 1 (
-  call :print_red "ERRO: Falha ao iniciar a aplicação com npm run start:dev."
+  call :print_red "ERRO: Falha ao iniciar a aplicacao."
   call :pause_if_needed
   exit /b 1
 )
@@ -202,21 +119,43 @@ exit /b 0
 
 :section
 echo.
-echo %C_YELLOW%==^> %~1%C_RESET%
-goto :eof
-
-:print_cyan
-echo %C_CYAN%%~1%C_RESET%
+echo ==^> %~1
 goto :eof
 
 :print_green
-echo %C_GREEN%%~1%C_RESET%
+echo %~1
 goto :eof
 
 :print_red
-echo %C_RED%%~1%C_RESET%
+echo %~1
+goto :eof
+
+:print_yellow
+echo %~1
 goto :eof
 
 :pause_if_needed
 if "%NO_PAUSE%"=="0" pause
 goto :eof
+
+:start_docker_desktop
+if exist "%ProgramFiles%\Docker\Docker\Docker Desktop.exe" (
+  start "" "%ProgramFiles%\Docker\Docker\Docker Desktop.exe"
+  goto :eof
+)
+if exist "%ProgramFiles(x86)%\Docker\Docker\Docker Desktop.exe" (
+  start "" "%ProgramFiles(x86)%\Docker\Docker\Docker Desktop.exe"
+  goto :eof
+)
+start "" "Docker Desktop"
+goto :eof
+
+:wait_for_docker
+set /a DOCKER_WAIT=0
+:docker_wait_loop
+docker info >nul 2>&1
+if not errorlevel 1 exit /b 0
+set /a DOCKER_WAIT+=1
+if !DOCKER_WAIT! GTR 60 exit /b 1
+timeout /t 2 /nobreak >nul
+goto docker_wait_loop

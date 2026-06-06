@@ -38,14 +38,14 @@ Recommended phased migration:
 
 1. Keep `DISPUTE` in storage and contracts for compatibility.
 2. Present `DISPUTED` or `Em disputa` in public labels.
-3. Add a dual-read mapping in API and playground.
+3. Add a dual-read mapping in API.
 4. Introduce a new enum only after fixtures, tests and migrations are ready.
 5. Backfill historical rows if a destructive rename ever becomes necessary.
 
 ## 7. Separate fulfillment vocabulary
 
 - Add public-facing fulfillment labels independent from escrow status.
-- Show fulfillment progress in the playground and future PWA without implying fund movement.
+- Show fulfillment progress in the future PWA without implying fund movement.
 
 ## 8. Policy engine for release/refund
 
@@ -58,4 +58,3 @@ Recommended phased migration:
 - Avoid destructive enum renames while the MVP is validated.
 - Add backward-compatible migrations only.
 - Keep OpenAPI and Scalar aligned with the compatibility layer.
-

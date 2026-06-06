@@ -29,4 +29,4 @@
 ## Qualidade de Release
 - [ ] `npm run build` passou.
 - [ ] Testes de escrow e operações passaram.
-- [ ] Smoke test manual no playground concluído.
+- [ ] Smoke test manual concluído.

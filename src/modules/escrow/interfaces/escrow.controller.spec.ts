@@ -64,6 +64,7 @@ describe('EscrowController', () => {
   const escrowRepository = {
     findByIdForPartner: jest.fn(),
     listPaymentInstructionsForPartner: jest.fn(),
+    findPaymentInstructionForPartner: jest.fn(),
     listLedgerEntriesForPartner: jest.fn(),
   };
 
@@ -266,6 +267,90 @@ describe('EscrowController', () => {
       provider: 'sandbox_psp',
       source: 'PARTNER_REQUEST_RELEASE',
     });
+  });
+
+  it('deve retornar uma payment instruction unica para o escrow do parceiro autenticado', async () => {
+    escrowRepository.findByIdForPartner.mockResolvedValue({
+      id: '5261c1db-14cc-46cd-b13c-48f4c261dc63',
+    });
+    escrowRepository.findPaymentInstructionForPartner.mockResolvedValue({
+      id: '57f4f930-75e4-4cf0-99ec-8e247237741a',
+      transactionId: '5261c1db-14cc-46cd-b13c-48f4c261dc63',
+      type: PaymentInstructionType.DEPOSIT,
+      amountMinor: 50000n,
+      currency: 'AOA',
+      status: PaymentInstructionStatus.PENDING,
+      providerCode: 'sandbox',
+      providerReference: 'psp_ref_123',
+      idempotencyKey: 'pi-idem-1',
+      createdAt: new Date('2026-01-01T10:00:00.000Z'),
+      updatedAt: new Date('2026-01-01T10:05:00.000Z'),
+      failureCode: null,
+      failureMessage: null,
+    });
+
+    const res = await fetch(
+      `${await app.getUrl()}/api/v1/escrows/5261c1db-14cc-46cd-b13c-48f4c261dc63/payment-instructions/57f4f930-75e4-4cf0-99ec-8e247237741a`,
+      {
+        headers: {
+          'x-partner-id': '8d10b927-5aed-4695-8c98-db76efe17f9c',
+          'x-api-key': 'api-key',
+        },
+      },
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      id: '57f4f930-75e4-4cf0-99ec-8e247237741a',
+      transactionId: '5261c1db-14cc-46cd-b13c-48f4c261dc63',
+      type: PaymentInstructionType.DEPOSIT,
+      amountMinor: '50000',
+      currency: 'AOA',
+      status: PaymentInstructionStatus.PENDING,
+      providerCode: 'sandbox',
+      providerReference: 'psp_ref_123',
+      idempotencyKey: 'pi-idem-1',
+      createdAt: '2026-01-01T10:00:00.000Z',
+      updatedAt: '2026-01-01T10:05:00.000Z',
+      failureCode: null,
+      failureMessage: null,
+    });
+  });
+
+  it('deve retornar 404 quando a payment instruction unica nao pertence ao escrow acessivel', async () => {
+    escrowRepository.findByIdForPartner.mockResolvedValue({
+      id: '5261c1db-14cc-46cd-b13c-48f4c261dc63',
+    });
+    escrowRepository.findPaymentInstructionForPartner.mockResolvedValue(null);
+
+    const res = await fetch(
+      `${await app.getUrl()}/api/v1/escrows/5261c1db-14cc-46cd-b13c-48f4c261dc63/payment-instructions/57f4f930-75e4-4cf0-99ec-8e247237741a`,
+      {
+        headers: {
+          'x-partner-id': '8d10b927-5aed-4695-8c98-db76efe17f9c',
+          'x-api-key': 'api-key',
+        },
+      },
+    );
+
+    expect(res.status).toBe(404);
+  });
+
+  it('deve retornar 404 quando o escrow nao pertence ao parceiro autenticado', async () => {
+    escrowRepository.findByIdForPartner.mockResolvedValue(null);
+
+    const res = await fetch(
+      `${await app.getUrl()}/api/v1/escrows/5261c1db-14cc-46cd-b13c-48f4c261dc63/payment-instructions/57f4f930-75e4-4cf0-99ec-8e247237741a`,
+      {
+        headers: {
+          'x-partner-id': '8d10b927-5aed-4695-8c98-db76efe17f9c',
+          'x-api-key': 'api-key',
+        },
+      },
+    );
+
+    expect(res.status).toBe(404);
+    expect(escrowRepository.findPaymentInstructionForPartner).not.toHaveBeenCalled();
   });
 
   it('deve retornar 404 para a rota legacy release-payment', async () => {

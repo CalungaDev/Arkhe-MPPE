@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0f172a" />
-    <meta name="description" content="Buyer-facing demo powered by Arkhe Core." />
-    <title>Arkhe Buyer facing Demo</title>
+    <meta name="description" content="Reference surface for validating protected payment flows powered by Arkhe Core." />
+    <title>Arkhe Reference Demo</title>
     <link rel="manifest" href="./manifest.json" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./styles.css" />
@@ -14,17 +14,17 @@
     <div class="identity-strip" role="banner" aria-label="Surface identity">
       <div class="identity-copy">
         <span class="identity-brand">Arkhe Core</span>
-        <span class="identity-surface">Buyer-facing Demo</span>
+        <span class="identity-surface">Reference Demo</span>
       </div>
       <a class="identity-link" href="../docs/" target="_blank" rel="noreferrer">Docs Portal</a>
     </div>
     <main class="shell">
       <header class="topbar">
         <div>
-          <p class="eyebrow">Buyer-facing demo</p>
-          <h1>Arkhe Buyer-facing Demo</h1>
-          <p class="subtitle">A simple co-branded escrow journey powered by Arkhe Core.</p>
-          <p class="surface-note">Arkhe orchestrates. Authorized financial executors move funds.</p>
+          <p class="eyebrow">Reference demo</p>
+          <h1>Arkhe Reference Demo</h1>
+          <p class="subtitle">A reference surface for validating protected payment flows powered by Arkhe Core.</p>
+          <p class="surface-note">The product boundary remains Arkhe Core: the non-custodial escrow orchestration engine.</p>
         </div>
         <div class="topbar-actions">
           <button id="resetButton" class="ghost-button" type="button">Reset demo</button>
@@ -33,12 +33,11 @@
       </header>
 
       <section class="notice">
-          <p>Buyer-facing demo only. No real funds are moved. Money movement is performed by an authorized financial executor in real integrations.</p>
+          <p>Reference surface only. No real funds are moved. Money movement is performed by an authorized financial executor in real integrations.</p>
       </section>
 
       <nav class="link-row" aria-label="Demo links">
         <a href="../docs/" target="_blank" rel="noreferrer">Docs Portal</a>
-        <a href="../playground/" target="_blank" rel="noreferrer">Open Technical Validation Console</a>
         <a href="../docs/partner-guide.md" target="_blank" rel="noreferrer">Open Partner Guide</a>
       </nav>
 
@@ -103,7 +102,7 @@
           </div>
           <p class="small-note">Arkhe Core does not move funds. The financial executor performs and confirms money movement.</p>
           <p class="small-note">PaymentInstruction is an auditable technical instruction.</p>
-          <p id="sourceValue" class="source-line">Demo-only state</p>
+          <p id="sourceValue" class="source-line">Reference-demo state</p>
         </div>
 
         <div class="action-stack">
@@ -111,7 +110,6 @@
           <button id="secondaryAction" class="secondary-button hidden" type="button">Secondary action</button>
         </div>
 
-          <p class="console-link">View technical details in <a href="../playground/" target="_blank" rel="noreferrer">Technical Validation Console</a>.</p>
       </section>
 
       <section id="screenDecision" class="screen hidden" aria-live="polite">
@@ -178,7 +176,6 @@
             <button class="primary-button" data-flow="release" type="button">Start new demo</button>
             <button class="ghost-button" data-flow="refund" type="button">Try refund flow</button>
             <button class="ghost-button" data-flow="dispute" type="button">Try dispute flow</button>
-            <a class="ghost-link" href="../playground/" target="_blank" rel="noreferrer">Open Technical Validation Console</a>
           </div>
         </div>
       </section>

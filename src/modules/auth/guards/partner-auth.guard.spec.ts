@@ -45,6 +45,7 @@ function buildGuard(options?: {
   nodeEnv?: string;
   allowedIps?: string[];
   allowlistRequired?: string;
+  requiredScopes?: string[];
 }): GuardTestContext {
   const requestSignatureRequired = options?.requestSignatureRequired ?? true;
 
@@ -96,7 +97,7 @@ function buildGuard(options?: {
   } as unknown as ApiKeyService;
 
   const reflector = {
-    getAllAndOverride: jest.fn().mockReturnValue([]),
+    getAllAndOverride: jest.fn().mockReturnValue(options?.requiredScopes ?? []),
   } as unknown as Reflector;
 
   const auditService = {
@@ -327,6 +328,27 @@ describe('PartnerAuthGuard', () => {
       originalUrl: '/api/v1/escrows',
       ip: '127.0.0.1',
       rawBody,
+    });
+
+    await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('deve rejeitar quando o scope requerido nao foi concedido', async () => {
+    const { guard } = buildGuard({
+      requiredScopes: ['escrows:transition'],
+      requestSignatureRequired: false,
+    });
+
+    const context = createExecutionContext({
+      headers: {
+        'x-partner-id': '7d3a1e75-3f28-4a6b-9d79-544302af0824',
+        'x-api-key': 'arkhe_live_ffff1111aaaa_abcdefabcdefabcdefabcdef',
+      },
+      method: 'GET',
+      path: '/api/v1/escrows/esc_123/payment-instructions/pi_123',
+      originalUrl: '/api/v1/escrows/esc_123/payment-instructions/pi_123',
+      ip: '127.0.0.1',
+      rawBody: Buffer.from(''),
     });
 
     await expect(guard.canActivate(context)).rejects.toBeInstanceOf(ForbiddenException);

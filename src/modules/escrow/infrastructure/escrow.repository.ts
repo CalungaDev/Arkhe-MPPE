@@ -33,6 +33,16 @@ export class EscrowRepository {
     });
   }
 
+  findPaymentInstructionForPartner(partnerId: string, transactionId: string, instructionId: string): Promise<PaymentInstruction | null> {
+    return this.prisma.paymentInstruction.findFirst({
+      where: {
+        partnerId,
+        transactionId,
+        id: instructionId,
+      },
+    });
+  }
+
   listLedgerEntriesForPartner(partnerId: string, transactionId: string): Promise<LedgerEntry[]> {
     return this.prisma.ledgerEntry.findMany({
       where: {

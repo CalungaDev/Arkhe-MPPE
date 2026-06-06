@@ -9,7 +9,7 @@
 - Outbox com paralelismo controlado por `aggregateId`, concorrencia configuravel e endpoint admin de `DEAD_LETTER`.
 - Novo modulo `audit-export` com export JSONL local, hash encadeado de lote, assinatura e verificacao.
 - Ampliação do schema Prisma para provider config por parceiro, reconciliação e exportação de auditoria.
-- SDK e playground alinhados com as rotas atuais de escrow e simulação sandbox.
+- SDK alinhado com as rotas atuais de escrow e simulação sandbox.
 - `webhookSecret` do parceiro passa a ser persistido cifrado em envelope AES-GCM, com suporte à leitura legada para rotação progressiva.
 
 ## Riscos mitigados
@@ -23,7 +23,7 @@
 ## Como testar
 - `npm run build`
 - `npm test -- --runInBand`
-- Smoke test no playground usando `mark-dispatched`, `mark-delivered`, `request-release`, `request-refund` e simulação sandbox por `paymentInstructionId`.
+- Smoke test usando `mark-dispatched`, `mark-delivered`, `request-release`, `request-refund` e simulação sandbox por `paymentInstructionId`.
 
 ## Limitacoes restantes
 - Somente `SandboxPspAdapter` está disponível no código-fonte; integrações reais permanecem fora do escopo até assinatura formal com PSP.

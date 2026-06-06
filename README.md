@@ -1,6 +1,10 @@
 # Arkhe Core
 
-Arkhe Core is a non-custodial escrow orchestration engine for protected payment workflows. Arkhe does not receive, hold or move funds. It orchestrates escrow state, rules, PaymentInstructions, audit trails, idempotency, reconciliation and technical ledger entries while an authorized financial executor performs the money movement.
+Arkhe Core is a PSP-first, non-custodial escrow orchestration engine for PSPs, banks, gateways and digital platforms that want to launch protected payment experiences without building escrow lifecycle infrastructure from scratch.
+
+Arkhe does not act as a PSP, wallet, bank, custodian or payment processor. Financial execution, licensing, KYC/KYB, wallet/account management, financial authentication and settlement remain under the responsibility of the PSP or regulated payment partner.
+
+Arkhe provides the technical engine for protected payment flows: escrow state, payment instructions, lifecycle rules, release, refund, dispute, events, webhooks, logical ledger, audit trail and reconciliation.
 
 ## What Arkhe Core is
 
@@ -28,7 +32,17 @@ Arkhe Core is the operational backend for conditional transactions where the pro
 | Arkhe Core | Non-custodial escrow orchestration engine for protected payment workflows that decides rules, states, technical instructions, audit and reconciliation. |
 | Arkhe Link | Product-bounding label for a future buyer/seller experience that could consume the core through API or SDK. Not implemented as a separate module in this repository. |
 | Arkhe Business API | Product-bounding label for a future partner-facing gateway layer. Not implemented as a separate module in this repository. |
-| Executor financeiro autorizado | PSP, bank, regulated wallet provider or equivalent regulated infrastructure that receives, holds and moves funds when applicable. |
+| Executor financeiro autorizado | PSP, bank, regulated payment institution or equivalent regulated infrastructure that receives, holds and moves funds when applicable. |
+
+## Essential UX surfaces
+
+The product strategy is limited to three official experiences:
+
+- PSP Native Experience
+- Hosted WebView Experience
+- Protected Payment Link / QR
+
+SDK nativo, embedded components, checkout co-branded avançado e white-label sofisticado ficam para fases posteriores.
 
 ## Arkhe vs Executor Financeiro
 
@@ -59,7 +73,7 @@ Arkhe Core is the operational backend for conditional transactions where the pro
 
 ## Who is the end user
 
-Buyers, sellers, merchants, service providers and final customers usually do not integrate Arkhe Core directly. They experience the protected flow through a marketplace, a PSP app, a bank app, a co-branded checkout, a protected payment link or a Buyer-facing Demo owned by a partner.
+Buyers, sellers, merchants, service providers and final customers usually do not integrate Arkhe Core directly. They experience the protected flow through a marketplace, a PSP app, a bank app, a partner-hosted WebView, a protected payment link or a reference surface owned by a partner.
 
 ## Why the product exists
 
@@ -77,10 +91,16 @@ Arkhe Core is meant to be the system of record for escrow orchestration, not a c
 
 ## Public product message
 
-Arkhe Core is a non-custodial escrow orchestration engine for protected payment workflows. It orchestrates the lifecycle of the transaction, controls release and refund rules, emits technical instructions, stores audit evidence and keeps a technical ledger. The financial movement is always executed by an authorized institution such as a PSP, bank, regulated wallet provider or equivalent regulated infrastructure.
+Arkhe Core is a non-custodial escrow orchestration engine for protected payment workflows. It orchestrates the lifecycle of the transaction, controls release and refund rules, emits technical instructions, stores audit evidence and keeps a technical ledger. The financial movement is always executed by an authorized institution such as a PSP, bank, regulated payment institution or equivalent regulated infrastructure.
 
 ## Main docs
 
+- [PSP vs Arkhe responsibilities](docs/product/psp-vs-arkhe-responsibilities.md)
+- [Glossary](docs/product/glossary.md)
+- [UX language](docs/product/ux-language.md)
+- [Essential experiences](docs/product/essential-experiences.md)
+- [Public status map](docs/product/public-status-map.md)
+- [Scope decisions](docs/product/scope-decisions.md)
 - [Docs portal](docs/index.html)
 - [Integration overview](docs/integration/overview.html)
 - [Webhooks](docs/integration/webhooks.html)
@@ -109,32 +129,27 @@ npm run start:dev
 When the API is up:
 
 - Arkhe Docs Portal: [docs/index.html](docs/index.html) or `http://localhost:3000/docs/`
-- Buyer-facing Demo: [pwa/index.html](pwa/index.html) or `http://localhost:3000/pwa/`
-- Technical Validation Console: [playground/index.html](playground/index.html) or `http://localhost:3000/playground/`
+- Reference Demo: [pwa/index.html](pwa/index.html) or `http://localhost:3000/pwa/`
 - API reference (Scalar): `http://localhost:3000/api/v1/reference`
 - Swagger fallback: `http://localhost:3000/api/v1/docs`
 
-If the backend is not running, open the HTML files directly from the workspace. The docs portal, Technical Validation Console, and Buyer-facing Demo are static browser experiences. The API server is only required for live backend-backed actions and for the live API reference routes.
+If the backend is not running, open the HTML files directly from the workspace. The docs portal and Reference Demo are static browser experiences. The API server is only required for live backend-backed actions and for the live API reference routes.
 
 ## Product Surfaces
 
-The Arkhe Docs Portal is the main front door. It explains the product first, then routes the reader to the right surface: Buyer-facing Demo, Technical Validation Console, or API reference.
-
-The Technical Validation Console is a guided technical validation surface, not a payment UI. Its labels are intentionally explicit so the browser experience makes it clear when Arkhe emits instructions and when the authorized financial executor confirms funding, payout, or refund.
+The Arkhe Docs Portal is the main front door. It explains the product first, then routes the reader to the right surface: reference surface or API reference.
 
 It supports:
 
-- Guided Mode for PSP, bank, marketplace and B2B validation reviews
-- Advanced/API Mode for raw payloads, responses, idempotency keys and provider event IDs
-- Protected payment with release
-- Refund
-- Dispute with release or refund resolution
+- PSP-first positioning and non-custodial model
+- Protected payment lifecycle and responsibilities
+- PSP Native, Hosted WebView and Protected Payment Link/QR as official surfaces, with WebView and Link/QR still at specification stage
+- Release, refund and dispute
 - Event timeline, ledger trail and final receipt
 
-The Buyer-facing Demo is the simpler co-branded end-user journey. It uses the same escrow model, but trims the technical detail so a PSP can show a buyer-facing flow without exposing console-level diagnostics.
+The Reference Surface is a reference surface for validating protected payment flows. It uses the same escrow model, but trims the technical detail so a PSP can review a buyer-facing flow without exposing console-level diagnostics.
 
-Use the Buyer-facing Demo when you want a guided, mobile-first flow that feels closer to a checkout or partner WebView.
-Use the Technical Validation Console when you need technical validation, state inspection, ledgers, or API-level execution.
+Use the Reference Surface when you want a guided, mobile-first flow that feels closer to a partner-hosted WebView.
 Use the API reference (Scalar) when the integration team wants endpoint-level detail.
 
 See [docs/index.html](docs/index.html) for the main portal, [docs/integration/webhooks.html](docs/integration/webhooks.html) for the event model, [docs/integration/reconciliation.html](docs/integration/reconciliation.html) for provider alignment, and [docs/operations/readiness.html](docs/operations/readiness.html) for operational readiness.
@@ -149,7 +164,6 @@ src/
   modules/
 prisma/
 docs/
-playground/
 pwa/
 sdk/
 ```

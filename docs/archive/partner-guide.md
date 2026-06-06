@@ -479,11 +479,11 @@ The sandbox does not move real money.
 
 ### Full journey
 
-Use the playground to create a partner, create an escrow, confirm funding, emit release, confirm payout and inspect ledger and events.
+Use the product flows to create a partner, create an escrow, confirm funding, emit release, confirm payout and inspect ledger and events.
 
 ### Validation Console
 
-The playground has been upgraded into the Arkhe Escrow Validation Console.
+The product experience was later simplified into docs, PWA and API reference.
 
 It is a guided demo surface for:
 

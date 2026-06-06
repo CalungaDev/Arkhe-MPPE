@@ -1,12 +1,12 @@
 {
-  "name": "Arkhe Buyer-facing Demo",
+  "name": "Arkhe Reference Demo",
   "short_name": "Arkhe Demo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b1220",
   "theme_color": "#0f172a",
-  "description": "A buyer-facing demo powered by Arkhe Core.",
+  "description": "A reference surface for validating protected payment flows powered by Arkhe Core.",
   "icons": [
     {
       "src": "./icon.svg",

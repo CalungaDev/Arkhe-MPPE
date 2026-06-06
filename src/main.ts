@@ -54,7 +54,6 @@ async function bootstrap() {
 
   const rootDir = process.cwd();
   app.use('/docs', express.static(join(rootDir, 'docs')));
-  app.use('/playground', express.static(join(rootDir, 'playground')));
   app.use('/pwa', express.static(join(rootDir, 'pwa')));
   app.getHttpAdapter().getInstance().get('/', (_req: Request, res: Response) => {
     res.redirect('/docs/');

@@ -134,6 +134,9 @@ function renderQuickLinks(locale) {
     <div class="sidebar-panel">
       <p class="eyebrow">${t(locale, 'Superfícies', 'Surfaces')}</p>
       <a class="sidebar-link primary" href="/api/v1/reference" target="_blank" rel="noreferrer">${current.apiReference}</a>
+      <a class="sidebar-link" href="/docs/partners/psp-pilot-webhooks-and-events.md" target="_blank" rel="noreferrer">${t(locale, 'Outbound Webhooks', 'Outbound Webhooks')}</a>
+      <a class="sidebar-link" href="/docs/examples/psp-pilot/03b-get-payment-instruction.http" target="_blank" rel="noreferrer">${t(locale, 'Get Payment Instruction example', 'Get Payment Instruction example')}</a>
+      <a class="sidebar-link" href="/docs/examples/psp-pilot/10-verify-outbound-webhook-signature.md" target="_blank" rel="noreferrer">${t(locale, 'Verify Webhook Signature', 'Verify Webhook Signature')}</a>
       <a class="sidebar-link" href="/pwa/" target="_blank" rel="noreferrer">${current.buyerDemo}</a>
       <a class="sidebar-link" href="/playground/" target="_blank" rel="noreferrer">${current.techConsole}</a>
       <a class="sidebar-link subtle" href="/api/v1/docs" target="_blank" rel="noreferrer">${current.swagger}</a>
