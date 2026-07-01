@@ -450,5 +450,5 @@ UNLICENSED — Uso interno. Projeto privado.
 
 | Canal | Endereço |
 |-------|----------|
-| Email | partners@arkhe.io |
+| Email | arkhelabs.comercial@gmail.com |
 | Suporte Piloto | [`docs/partners/pilot-support.md`](./docs/partners/pilot-support.md) |
