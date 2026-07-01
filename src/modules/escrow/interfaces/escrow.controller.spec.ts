@@ -10,6 +10,7 @@ import { EscrowRepository } from '../infrastructure/escrow.repository';
 import { PartnerAuthGuard } from '../../auth/guards/partner-auth.guard';
 import { PartnerPreAuthThrottlerGuard } from '../../auth/guards/partner-preauth-throttler.guard';
 import { PartnerThrottlerGuard } from '../../auth/guards/partner-throttler.guard';
+import { LedgerVerificationService } from '../../ledger/application/ledger-verification.service';
 
 class AllowPartnerPreAuthGuard implements CanActivate {
   canActivate(): boolean {
@@ -93,6 +94,13 @@ describe('EscrowController', () => {
         {
           provide: EscrowRepository,
           useValue: escrowRepository,
+        },
+        {
+          provide: LedgerVerificationService,
+          useValue: {
+            verifyTransaction: jest.fn().mockResolvedValue({ isValid: true, totalEntries: 0 }),
+            verifyRecentTransactions: jest.fn().mockResolvedValue({ scanned: 0, valid: 0, corrupted: 0, errors: [] }),
+          },
         },
       ],
     })

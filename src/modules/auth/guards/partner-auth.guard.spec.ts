@@ -7,6 +7,7 @@ import { PartnerAuthGuard } from './partner-auth.guard';
 import { ApiKeyService } from '../services/api-key.service';
 import { AuditService } from '../../audit/audit.service';
 import { PrismaService } from '../../../prisma/prisma.service';
+import { PartnerWebhookSecretCryptoService } from '../../../common/secrets/partner-webhook-secret-crypto.service';
 
 type GuardTestContext = {
   guard: PartnerAuthGuard;
@@ -25,7 +26,7 @@ function createExecutionContext(request: Record<string, unknown>): ExecutionCont
 }
 
 function createRequestSignature(input: {
-  apiKey: string;
+  hmacSecret: string;
   method: string;
   path: string;
   timestamp: string;
@@ -34,7 +35,7 @@ function createRequestSignature(input: {
 }): string {
   const bodyHash = createHash('sha256').update(input.rawBody).digest('hex');
   const payload = [input.method.toUpperCase(), input.path, input.timestamp, input.nonce, bodyHash].join('\n');
-  const hmac = createHmac('sha256', input.apiKey).update(payload).digest('hex');
+  const hmac = createHmac('sha256', input.hmacSecret).update(payload).digest('hex');
   return `v1=${hmac}`;
 }
 
@@ -72,6 +73,7 @@ function buildGuard(options?: {
         name: 'Partner Critical',
         status: PartnerStatus.ACTIVE,
         allowedIps: options?.allowedIps ?? [],
+        signingSecret: 'encrypted-signing-secret',
       }),
     },
     partnerApiKey: {
@@ -118,12 +120,17 @@ function buildGuard(options?: {
     }),
   } as unknown as ConfigService;
 
+  const partnerWebhookSecretCryptoService = {
+    decrypt: jest.fn().mockResolvedValue('test-signing-secret'),
+  } as unknown as PartnerWebhookSecretCryptoService;
+
   const guard = new PartnerAuthGuard(
     prisma as unknown as PrismaService,
     apiKeyService,
     reflector,
     auditService as unknown as AuditService,
     configService,
+    partnerWebhookSecretCryptoService,
   );
 
   return {
@@ -208,7 +215,7 @@ describe('PartnerAuthGuard', () => {
     const nonce = 'nonce-unico-123';
     const rawBody = Buffer.from('{"amountMinor":"1000"}');
     const signature = createRequestSignature({
-      apiKey,
+      hmacSecret: 'test-signing-secret',
       method: 'POST',
       path: '/api/v1/escrows',
       timestamp,
@@ -246,7 +253,7 @@ describe('PartnerAuthGuard', () => {
     const nonce = 'nonce-expirado-1';
     const rawBody = Buffer.from('{"amountMinor":"1000"}');
     const signature = createRequestSignature({
-      apiKey,
+      hmacSecret: 'test-signing-secret',
       method: 'POST',
       path: '/api/v1/escrows',
       timestamp,
@@ -307,7 +314,7 @@ describe('PartnerAuthGuard', () => {
     const nonce = 'nonce-ip-1';
     const rawBody = Buffer.from('{"amountMinor":"1000"}');
     const signature = createRequestSignature({
-      apiKey,
+      hmacSecret: 'test-signing-secret',
       method: 'POST',
       path: '/api/v1/escrows',
       timestamp,
@@ -365,7 +372,7 @@ describe('PartnerAuthGuard', () => {
     const nonce = 'nonce-repetido-1';
     const rawBody = Buffer.from('{"amountMinor":"1000"}');
     const signature = createRequestSignature({
-      apiKey,
+      hmacSecret: 'test-signing-secret',
       method: 'POST',
       path: '/api/v1/escrows',
       timestamp,

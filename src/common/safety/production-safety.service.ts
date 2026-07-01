@@ -123,6 +123,7 @@ export class ProductionSafetyService implements OnModuleInit {
       select: {
         id: true,
         allowedIps: true,
+        signingSecret: true,
       },
     });
 
@@ -131,6 +132,14 @@ export class ProductionSafetyService implements OnModuleInit {
       const [first] = partnersWithoutAllowlist;
       throw new Error(
         `Configuracao insegura: parceiro ativo ${first.id} sem allowlist de IP nao pode operar em producao.`,
+      );
+    }
+
+    const partnersWithoutSigningSecret = activePartners.filter((partner) => !partner.signingSecret);
+    if (partnersWithoutSigningSecret.length > 0) {
+      const [first] = partnersWithoutSigningSecret;
+      throw new Error(
+        `Configuracao insegura: parceiro ativo ${first.id} sem signingSecret nao pode operar em producao.`,
       );
     }
 

@@ -19,6 +19,7 @@ type ArkheClientOptions = {
   baseUrl: string;
   partnerId: string;
   apiKey: string;
+  signingSecret: string;
   adminToken?: string;
   fetchImpl?: typeof fetch;
 };
@@ -47,6 +48,7 @@ export class ArkheClient {
   private readonly baseUrl: string;
   private readonly partnerId: string;
   private readonly apiKey: string;
+  private readonly signingSecret: string;
   private adminToken?: string;
   private readonly fetchImpl: typeof fetch;
 
@@ -81,6 +83,7 @@ export class ArkheClient {
     this.baseUrl = options.baseUrl.replace(/\/+$/g, '');
     this.partnerId = options.partnerId;
     this.apiKey = options.apiKey;
+    this.signingSecret = options.signingSecret;
     this.adminToken = options.adminToken;
     this.fetchImpl = options.fetchImpl ?? fetch;
 
@@ -291,7 +294,7 @@ export class ArkheClient {
       rawBodyHash,
     ].join('\n');
 
-    const signatureHex = this.hmacSha256Hex(this.apiKey, signedPayload);
+    const signatureHex = this.hmacSha256Hex(this.signingSecret, signedPayload);
 
     return {
       'x-timestamp': timestamp,

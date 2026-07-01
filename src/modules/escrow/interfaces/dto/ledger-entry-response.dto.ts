@@ -21,5 +21,7 @@ export class LedgerEntryResponseDto {
 
   @ApiProperty({ example: '2026-04-29T12:00:00.000Z' })
   createdAt!: string;
-}
 
+  @ApiProperty({ example: 'a1b2c3d4e5f6...64chars', description: 'Hash SHA-256 encadeado da entrada do ledger.' })
+  ledgerHash!: string | null;
+}

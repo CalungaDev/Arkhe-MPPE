@@ -21,12 +21,15 @@ enum ApiKeyStatus {
 }
 
 enum EscrowStatus {
+  DRAFT
   PENDING_DEPOSIT
   FUNDS_SECURED
   DEPOSIT_FAILED
   DEPOSIT_EXPIRED
+  FULFILLMENT_PENDING
   DISPATCHED
   DELIVERED
+  INSPECTION_WINDOW
   RELEASE_PENDING
   RELEASE_FAILED
   COMPLETED
@@ -94,6 +97,12 @@ enum AuditAction {
   WEBHOOK_SENT
   PARTNER_AUTHENTICATED
   PARTNER_AUTH_FAILED
+  EVIDENCE_RECORDED
+  INSPECTION_STARTED
+  INSPECTION_ACCEPTED
+  INSPECTION_REJECTED
+  INSPECTION_AUTO_RELEASED
+  SERVER_ERROR
 }
 
 enum ReconciliationRunStatus {
@@ -126,6 +135,15 @@ enum PartnerPaymentProviderStatus {
   DISABLED
 }
 
+enum EscrowEvidenceType {
+  PAYMENT_PROOF
+  DELIVERY_PROOF
+  BUYER_CONFIRMATION
+  SELLER_CONFIRMATION
+  CHAT_EXPORT
+  SYSTEM_EVENT
+}
+
 model Partner {
   id                String              @id @default(uuid()) @db.Uuid
   name              String              @db.VarChar(160)
@@ -137,6 +155,7 @@ model Partner {
   webhookUrl        String?             @map("webhook_url") @db.VarChar(512)
   webhookSecret     String?             @map("webhook_secret") @db.VarChar(128)
   webhookSecretHash String?             @map("webhook_secret_hash") @db.VarChar(128)
+  signingSecret     String?             @map("signing_secret") @db.VarChar(256)
   defaultProviderCode String?           @map("default_provider_code") @db.VarChar(80)
   createdAt         DateTime            @default(now()) @map("created_at")
   updatedAt         DateTime            @updatedAt @map("updated_at")
@@ -152,6 +171,7 @@ model Partner {
   paymentProviders  PartnerPaymentProvider[]
   reconciliationRuns ReconciliationRun[]
   reconciliationItems ReconciliationItem[]
+  escrowPolicies    EscrowPolicy[]
 
   @@map("partners")
 }
@@ -214,10 +234,32 @@ model PartnerRequestNonce {
   @@map("partner_request_nonces")
 }
 
+model EscrowPolicy {
+  id                    String   @id @default(uuid()) @db.Uuid
+  partnerId             String   @map("partner_id") @db.Uuid
+  partner               Partner  @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  name                  String   @db.VarChar(160)
+  inspectionWindowHours Int      @default(72) @map("inspection_window_hours")
+  autoRelease           Boolean  @default(true) @map("auto_release")
+  allowPartialRefund    Boolean  @default(false) @map("allow_partial_refund")
+  requiresProof         Boolean  @default(true) @map("requires_proof")
+  maxDisputeDays        Int      @default(7) @map("max_dispute_days")
+  refundMode            String   @default("FULL") @map("refund_mode") @db.VarChar(20)
+  deliveryConfirmation  String   @default("BUYER") @map("delivery_confirmation") @db.VarChar(20)
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  transactions          EscrowTransaction[]
+
+  @@index([partnerId])
+  @@map("escrow_policies")
+}
+
 model EscrowTransaction {
   id                String        @id @default(uuid()) @db.Uuid
   partnerId         String        @map("partner_id") @db.Uuid
   partner           Partner       @relation(fields: [partnerId], references: [id], onDelete: Restrict)
+  policyId          String?       @map("policy_id") @db.Uuid
 
   externalReference String?       @map("external_reference") @db.VarChar(120)
   idempotencyKey    String        @map("idempotency_key") @db.VarChar(120)
@@ -242,19 +284,28 @@ model EscrowTransaction {
 
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
+  lockedAt          DateTime?     @map("locked_at")
+  lockedBy          String?       @map("locked_by") @db.VarChar(120)
+
+
+  policy            EscrowPolicy? @relation(fields: [policyId], references: [id], onDelete: SetNull)
 
   logs              AuditLog[]
   ledgerEntries     LedgerEntry[]
   outboxEvents      OutboxEvent[]
   inboxEvents       InboxEvent[]
   paymentInstructions PaymentInstruction[]
+  evidence          EscrowEvidence[]
+  inspectionSessions InspectionSession[]
 
   @@unique([partnerId, idempotencyKey], name: "partner_idempotency_unique")
   @@index([partnerId, externalReference])
   @@index([partnerId, status])
   @@index([partnerId, status, updatedAt])
   @@index([partnerId, createdAt])
+  @@index([policyId])
   @@index([createdAt])
+  @@index([status, lockedAt])
   @@map("escrow_transactions")
 }
 
@@ -283,10 +334,13 @@ model PaymentInstruction {
 
   createdAt         DateTime                 @default(now()) @map("created_at")
   updatedAt         DateTime                 @updatedAt @map("updated_at")
+  lockedAt         DateTime?                @map("locked_at")
+  lockedBy         String?                 @map("locked_by") @db.VarChar(120)
 
   @@unique([partnerId, providerCode, idempotencyKey], name: "partner_provider_instruction_idempotency_unique")
   @@index([partnerId, status])
   @@index([partnerId, providerCode, status, updatedAt])
+
   @@index([partnerId, providerCode, createdAt])
   @@index([partnerId, transactionId, status, createdAt])
   @@index([providerCode, providerReference])
@@ -314,12 +368,12 @@ model InboxEvent {
   attempts          Int               @default(0)
   maxAttempts       Int               @default(10) @map("max_attempts")
   nextAttemptAt     DateTime?         @map("next_attempt_at")
-  lockedAt          DateTime?         @map("locked_at")
-  lockedBy          String?           @map("locked_by") @db.VarChar(120)
   lastError         String?           @map("last_error") @db.VarChar(512)
   processedAt       DateTime?         @map("processed_at")
   createdAt         DateTime          @default(now()) @map("created_at")
   updatedAt         DateTime          @updatedAt @map("updated_at")
+  lockedAt          DateTime?        @map("locked_at")
+  lockedBy          String?          @map("locked_by") @db.VarChar(120)
 
   @@unique([partnerId, provider, providerEventId], name: "partner_provider_event_unique")
   @@index([status, createdAt])
@@ -360,12 +414,12 @@ model OutboxEvent {
   attempts          Int              @default(0)
   maxAttempts       Int              @default(10) @map("max_attempts")
   nextAttemptAt     DateTime?        @map("next_attempt_at")
-  lockedAt          DateTime?        @map("locked_at")
-  lockedBy          String?          @map("locked_by") @db.VarChar(120)
   lastError         String?          @map("last_error") @db.VarChar(512)
   publishedAt       DateTime?        @map("published_at")
   createdAt         DateTime         @default(now()) @map("created_at")
   updatedAt         DateTime         @updatedAt @map("updated_at")
+  lockedAt          DateTime?        @map("locked_at")
+  lockedBy          String?          @map("locked_by") @db.VarChar(120)
 
   @@index([status, nextAttemptAt])
   @@index([status, nextAttemptAt, createdAt])
@@ -390,6 +444,7 @@ model LedgerEntry {
   amountMinor       BigInt            @map("amount_minor")
   currency          String            @db.Char(3)
   reference         String            @db.VarChar(160)
+  ledgerHash        String?           @map("ledger_hash") @db.Char(64)
   createdAt         DateTime          @default(now()) @map("created_at")
 
   @@index([partnerId, transactionId, createdAt])
@@ -429,6 +484,38 @@ model AuditLog {
   @@map("transaction_logs")
 }
 
+model EscrowEvidence {
+  id         String              @id @default(uuid()) @db.Uuid
+  escrowId   String              @map("escrow_id") @db.Uuid
+  escrow     EscrowTransaction   @relation(fields: [escrowId], references: [id], onDelete: Restrict)
+  actor      String              @db.VarChar(120)
+  type       EscrowEvidenceType
+  storageUrl String?             @map("storage_url") @db.VarChar(512)
+  checksum   String?             @db.VarChar(128)
+  metadata   Json?
+  createdAt  DateTime            @default(now()) @map("created_at")
+
+  @@index([escrowId, createdAt])
+  @@index([escrowId, type])
+  @@map("escrow_evidence")
+}
+
+model InspectionSession {
+  id           String             @id @default(uuid()) @db.Uuid
+  escrowId     String             @map("escrow_id") @db.Uuid
+  escrow       EscrowTransaction  @relation(fields: [escrowId], references: [id], onDelete: Restrict)
+  startsAt     DateTime           @map("starts_at")
+  endsAt       DateTime           @map("ends_at")
+  acceptedAt   DateTime?          @map("accepted_at")
+  acceptedBy   String?            @map("accepted_by") @db.VarChar(120)
+  autoReleased Boolean            @default(false) @map("auto_released")
+  createdAt    DateTime           @default(now()) @map("created_at")
+
+  @@index([escrowId, createdAt])
+  @@index([escrowId, startsAt])
+  @@map("inspection_sessions")
+}
+
 model ReconciliationRun {
   id                   String                 @id @default(uuid()) @db.Uuid
   partnerId            String                 @map("partner_id") @db.Uuid
@@ -443,6 +530,8 @@ model ReconciliationRun {
   startedAt            DateTime               @default(now()) @map("started_at")
   completedAt          DateTime?              @map("completed_at")
   failedReason         String?                @map("failed_reason") @db.VarChar(512)
+  lockedAt         DateTime?                @map("locked_at")
+  lockedBy         String?                 @map("locked_by") @db.VarChar(120)
   items                ReconciliationItem[]
 
   @@index([partnerId, providerCode, businessDate])

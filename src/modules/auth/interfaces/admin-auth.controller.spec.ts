@@ -1,7 +1,14 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { CanActivate, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AdminAuthController } from './admin-auth.controller';
 import { AdminSessionService } from '../services/admin-session.service';
+import { AdminLoginThrottlerGuard } from '../guards/admin-login-throttler.guard';
+class AllowAdminLogin implements CanActivate {
+  canActivate(): boolean {
+    return true;
+  }
+}
+
 
 describe('AdminAuthController', () => {
   let app: INestApplication;
@@ -21,7 +28,10 @@ describe('AdminAuthController', () => {
           useValue: adminSessionService,
         },
       ],
-    }).compile();
+    })
+      .overrideGuard(AdminLoginThrottlerGuard)
+      .useValue(new AllowAdminLogin())
+      .compile();
 
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix('api/v1');

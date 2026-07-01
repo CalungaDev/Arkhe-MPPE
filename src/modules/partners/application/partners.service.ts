@@ -39,6 +39,7 @@ export class PartnersService {
     this.paymentProviderRegistry.get(defaultProviderCode);
     const keyMaterial = await this.generateApiKeyMaterial();
     const webhookSecretMaterial = await this.generateWebhookSecretMaterial();
+    const signingSecretMaterial = await this.generateSigningSecretMaterial();
 
     const { partner, apiKeyRecord } = await this.prisma.$transaction(async (tx) => {
       const createdPartner = await tx.partner.create({
@@ -52,6 +53,7 @@ export class PartnersService {
           defaultProviderCode,
           webhookSecret: webhookSecretMaterial.encryptedWebhookSecret,
           webhookSecretHash: webhookSecretMaterial.webhookSecretHash,
+          signingSecret: signingSecretMaterial.encryptedSigningSecret,
         },
       });
 
@@ -94,6 +96,7 @@ export class PartnersService {
       requestSignatureRequired: apiKeyRecord.requestSignatureRequired,
       apiKey: keyMaterial.plaintextApiKey,
       webhookSecret: webhookSecretMaterial.plaintextWebhookSecret,
+      signingSecret: signingSecretMaterial.plaintextSigningSecret,
       warning: 'Store this API key securely. It will not be shown again.',
     };
   }
@@ -235,6 +238,36 @@ export class PartnersService {
     };
   }
 
+  async rotateSigningSecret(input: { partnerId: string; reason?: string }): Promise<{
+    partnerId: string;
+    rotatedAt: string;
+    signingSecret: string;
+    warning: string;
+  }> {
+    const partner = await this.partnersRepository.findById(input.partnerId);
+    if (!partner) {
+      throw new NotFoundException('Parceiro nao encontrado.');
+    }
+
+    const signingSecretMaterial = await this.generateSigningSecretMaterial();
+    const rotatedAt = new Date();
+
+    await this.prisma.partner.update({
+      where: { id: partner.id },
+      data: {
+        signingSecret: signingSecretMaterial.encryptedSigningSecret,
+        updatedAt: rotatedAt,
+      },
+    });
+
+    return {
+      partnerId: partner.id,
+      rotatedAt: rotatedAt.toISOString(),
+      signingSecret: signingSecretMaterial.plaintextSigningSecret,
+      warning: 'Guarde este signingSecret com seguranca. Ele nao sera exibido novamente.',
+    };
+  }
+
   private async generateApiKeyMaterial(): Promise<{ keyPrefix: string; plaintextApiKey: string; keyHash: string }> {
     const keyPrefix = randomBytes(8).toString('hex');
     const secret = randomBytes(32).toString('hex');
@@ -261,6 +294,19 @@ export class PartnersService {
       plaintextWebhookSecret,
       encryptedWebhookSecret,
       webhookSecretHash,
+    };
+  }
+
+  private async generateSigningSecretMaterial(): Promise<{
+    plaintextSigningSecret: string;
+    encryptedSigningSecret: string;
+  }> {
+    const plaintextSigningSecret = randomBytes(32).toString('hex');
+    const encryptedSigningSecret = await this.partnerWebhookSecretCryptoService.encrypt(plaintextSigningSecret);
+
+    return {
+      plaintextSigningSecret,
+      encryptedSigningSecret,
     };
   }
 

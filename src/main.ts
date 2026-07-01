@@ -2,7 +2,6 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { apiReference } from '@scalar/nestjs-api-reference';
 import * as express from 'express';
 import { join } from 'node:path';
 
@@ -10,6 +9,9 @@ import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { TraceContextService } from './common/observability/trace-context.service';
+import { Logger } from '@nestjs/common';
+
+import { GracefulShutdownService } from './common/graceful-shutdown/graceful-shutdown.service';
 
 function isEnabled(value: string | undefined, defaultValue = false): boolean {
   if (value === undefined || value === null || value.trim() === '') {
@@ -22,8 +24,19 @@ function isEnabled(value: string | undefined, defaultValue = false): boolean {
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
-    rawBody: true,
+    bodyParser: false,
   });
+
+  // Raw body capture MUST run before any other body parser.
+  // The verify callback stores the raw Buffer in req.rawBody
+  // before express.json() parses it into req.body.
+  // This is critical for webhook HMAC signature verification.
+  app.use(express.json({
+    verify: (req: express.Request & { rawBody?: Buffer }, _res, buf: Buffer) => {
+      req.rawBody = buf;
+    },
+  }));
+  app.use(express.urlencoded({ extended: true }));
 
   if (process.env.TRUST_PROXY === 'true') {
     const trustProxyHops = Number(process.env.TRUST_PROXY_HOPS ?? '1');
@@ -55,17 +68,11 @@ async function bootstrap() {
   const rootDir = process.cwd();
   const httpServer = app.getHttpAdapter().getInstance() as express.Express;
   app.use('/docs', express.static(join(rootDir, 'docs')));
-  app.use('/pwa', express.static(join(rootDir, 'pwa')));
-  app.use('/hosted', express.static(join(rootDir, 'hosted')));
-  httpServer.get('/experience/sessions/:sessionId', (req: Request, res: Response) => {
-    const sessionId = String(req.params.sessionId ?? '').trim();
-    const token = String(req.query.token ?? '').trim();
-    const query = token ? `?sessionId=${encodeURIComponent(sessionId)}&token=${encodeURIComponent(token)}` : `?sessionId=${encodeURIComponent(sessionId)}`;
-    res.redirect(`/hosted/${query}`);
-  });
+  app.use('/demo/docs', express.static(join(rootDir, 'demo-app/docs')));
+  app.use('/demo', express.static(join(rootDir, 'demo-app')));
   httpServer.get('/', (_req: Request, res: Response) => {
-    res.redirect('/docs/');
-  });
+    res.redirect('/demo/interactive-demo.html');
+ });
 
   app.setGlobalPrefix('api/v1');
 
@@ -87,7 +94,6 @@ async function bootstrap() {
   app.useGlobalInterceptors(app.get(LoggingInterceptor));
 
   const enableApiDocs = isEnabled(process.env.ENABLE_API_DOCS, false);
-
   if (enableApiDocs) {
     const apiBasePath = '/api/v1';
     const TAG_GETTING_STARTED = 'Getting Started';
@@ -203,38 +209,67 @@ async function bootstrap() {
       },
     });
 
-    app.use(
-      '/api/v1/reference',
-      apiReference({
-        content: swaggerDocument,
-        title: 'Arkhe Core API Reference',
-        slug: 'reference',
-        layout: 'modern',
-        theme: 'default',
-        showSidebar: true,
-        showToolbar: 'never',
-        showDeveloperTools: 'never',
-        hideClientButton: true,
-        hideDownloadButton: true,
-        hideTestRequestButton: true,
-        hideDarkModeToggle: true,
-        hideModels: true,
-        hideSearch: false,
-        defaultOpenFirstTag: true,
-        defaultOpenAllTags: false,
-        expandAllResponses: false,
-        showOperationId: true,
-        orderRequiredPropertiesFirst: true,
-        tagsSorter: 'alpha',
-        operationsSorter: 'alpha',
-        withDefaultFonts: true,
-      }),
-    );
+
   }
 
   const port = Number(process.env.PORT ?? 3000);
 
   await app.listen(port);
+
+  // ── Graceful Shutdown ─────────────────────────────────────────────────
+  // After listen() succeeds, wire up OS signals so we can drain workers,
+  // release DB leases, and close connections cleanly before exit.
+
+  const gracefulShutdownService = app.get(GracefulShutdownService);
+  const shutdownLogger = new Logger('Bootstrap');
+  const SHUTDOWN_TIMEOUT_MS = 30_000;
+  const shutdownHttpServer = app.getHttpAdapter().getHttpServer();
+
+  const handleShutdown = async (signal: string) => {
+    shutdownLogger.log(`[Shutdown] Sinal ${signal} recebido. A iniciar fecho gracioso...`);
+
+    // Prevent multiple shutdown sequences
+    if (gracefulShutdownService.isShuttingDown) {
+      shutdownLogger.warn(`[Shutdown] Sinal ${signal} ignorado — shutdown ja em curso.`);
+      return;
+    }
+
+    // Forceful exit after timeout regardless of what is still running
+    const forceExitTimer = setTimeout(() => {
+      shutdownLogger.error('[Shutdown] Timeout de 30s excedido. A forcar encerramento.');
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS);
+    forceExitTimer.unref();
+
+    try {
+      // Step 1: Stop accepting new HTTP requests
+      shutdownLogger.log('[Shutdown] A fechar servidor HTTP para novas conexoes...');
+      await new Promise<void>((resolve) => shutdownHttpServer.close(() => resolve()));
+      shutdownLogger.log('[Shutdown] Servidor HTTP fechado.');
+
+      // Step 2: Signal workers to stop and release leases
+      shutdownLogger.log('[Shutdown] A aguardar paragem dos workers...');
+      await gracefulShutdownService.shutdownAll(SHUTDOWN_TIMEOUT_MS);
+
+      // Step 3: Close NestJS application context
+      // This triggers OnModuleDestroy on PrismaService ($disconnect),
+      // ScheduleModule (stops cron timers), and all other lifecycle-aware providers.
+      shutdownLogger.log('[Shutdown] A fechar contexto da aplicacao NestJS...');
+      await app.close();
+
+      shutdownLogger.log('[Shutdown] Fecho concluido com sucesso.');
+      clearTimeout(forceExitTimer);
+      process.exit(0);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Erro desconhecido';
+      shutdownLogger.error(`[Shutdown] Erro durante fecho gracioso: ${message}`);
+      clearTimeout(forceExitTimer);
+      process.exit(1);
+    }
+  };
+
+  process.on('SIGTERM', () => void handleShutdown('SIGTERM'));
+  process.on('SIGINT', () => void handleShutdown('SIGINT'));
 }
 
 void bootstrap();

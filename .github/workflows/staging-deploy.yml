@@ -1,0 +1,219 @@
+name: Staging Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: 'Skip test suite (emergency hotfix only)'
+        type: boolean
+        default: false
+        required: false
+
+env:
+  NODE_VERSION: "20"
+  IMAGE_REGISTRY: ghcr.io
+
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+jobs:
+  # ── Stage 0: Quality gates ──────────────────────────────────────────
+  quality:
+    name: Lint & Type Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - name: ESLint
+        run: npx eslint "src/**/*.ts"
+      - name: Type check
+        run: npx tsc --noEmit
+
+  # ── Stage 1: Tests ──────────────────────────────────────────────────
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    needs: quality
+    if: ${{ !inputs.skip_tests }}
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: arkhe
+          POSTGRES_PASSWORD: arkhe_password
+          POSTGRES_DB: arkhe_core
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Apply migrations
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://arkhe:arkhe_password@localhost:5432/arkhe_core?schema=public
+      - name: Run tests
+        run: npm test
+        env:
+          DATABASE_URL: postgresql://arkhe:arkhe_password@localhost:5432/arkhe_core?schema=public
+
+  # ── Stage 2: Build & Push ──────────────────────────────────────────
+  build-and-push:
+    name: Build & Push Image
+    runs-on: ubuntu-latest
+    needs: test
+    if: |
+      always() &&
+      (needs.test.result == 'success' || needs.test.result == 'skipped')
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.IMAGE_REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_REGISTRY }}/${{ github.repository }}
+          tags: |
+            type=sha,prefix=,format=short
+            type=raw,value=staging-latest
+            type=ref,event=branch
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+    outputs:
+      image_tag: ${{ steps.meta.outputs.version }}
+
+  # ── Stage 3: Deploy to Staging ─────────────────────────────────────
+  deploy:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    environment:
+      name: staging
+      url: https://${{ vars.STAGING_DOMAIN || 'staging.arkhe.example.com' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.STAGING_HOST }}
+          username: ${{ secrets.STAGING_USER }}
+          key: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+
+            cd /opt/arkhe-core
+
+            # Write .env.staging from secrets
+            cat > .env.staging << 'ENVEOF'
+            NODE_ENV=staging
+            STAGING_DOMAIN=${{ vars.STAGING_DOMAIN }}
+            CADDY_EMAIL=${{ vars.CADDY_EMAIL }}
+            POSTGRES_PASSWORD=${{ secrets.STAGING_POSTGRES_PASSWORD }}
+            API_KEY_PEPPER=${{ secrets.STAGING_API_KEY_PEPPER }}
+            ADMIN_AUTH_USERNAME=${{ secrets.STAGING_ADMIN_AUTH_USERNAME }}
+            ADMIN_AUTH_PASSWORD_HASH=${{ secrets.STAGING_ADMIN_AUTH_PASSWORD_HASH }}
+            ADMIN_AUTH_PEPPER=${{ secrets.STAGING_ADMIN_AUTH_PEPPER }}
+            ADMIN_AUTH_TOKEN_SECRET=${{ secrets.STAGING_ADMIN_AUTH_TOKEN_SECRET }}
+            OPS_INTERNAL_API_KEY=${{ secrets.STAGING_OPS_INTERNAL_API_KEY }}
+            PARTNER_WEBHOOK_SECRET_ENCRYPTION_KEY=${{ secrets.STAGING_PARTNER_WEBHOOK_SECRET_ENCRYPTION_KEY }}
+            AUDIT_EXPORT_SIGNING_SECRET=${{ secrets.STAGING_AUDIT_EXPORT_SIGNING_SECRET }}
+            ESCROW_OTP_PEPPER=${{ secrets.STAGING_ESCROW_OTP_PEPPER }}
+            WEBHOOK_PROVIDER_SANDBOX_PSP_SECRET=${{ secrets.STAGING_WEBHOOK_PROVIDER_SANDBOX_PSP_SECRET }}
+            ENABLE_API_DOCS=true
+            DEMO_ENABLED=true
+            OUTBOX_WORKER_ENABLED=true
+            WEBHOOK_DISPATCHER_WORKER_ENABLED=true
+            INBOX_RETRY_WORKER_ENABLED=true
+            ESCROW_INSPECTION_WORKER_ENABLED=true
+            DEPOSIT_EXPIRATION_WORKER_ENABLED=true
+            RECONCILIATION_WORKER_ENABLED=true
+            LEDGER_INTEGRITY_WORKER_ENABLED=true
+            OPS_ALERT_WORKER_ENABLED=true
+            AUDIT_EXPORT_AUTO_ENABLED=true
+            ALLOW_LOCAL_AUDIT_SIGNING_IN_PRODUCTION=true
+            AUDIT_EXPORT_SIGNING_KEY_ID=arkhe-staging-audit-key
+            ESCROW_INSPECTION_WINDOW_SECONDS=3600
+            ENVEOF
+
+            # Log in to GHCR
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+            # Pull the new image tagged with the commit SHA
+            IMAGE_TAG="${{ needs.build-and-push.outputs.image_tag }}"
+            export IMAGE_TAG
+
+            docker compose -f docker-compose.staging.yml pull app
+
+            # Rolling restart
+            docker compose -f docker-compose.staging.yml up -d --no-deps app
+
+            # Apply migrations
+            docker compose -f docker-compose.staging.yml exec -T app npx prisma migrate deploy
+
+            # Prune old images (keep last 24h)
+            docker image prune -f --filter "until=24h"
+
+            # Clean up
+            docker logout ghcr.io
+
+      - name: Wait for app readiness
+        run: sleep 15
+
+  # ── Stage 4: Smoke Tests ───────────────────────────────────────────
+  smoke:
+    name: Smoke Tests
+    runs-on: ubuntu-latest
+    needs: deploy
+    environment:
+      name: staging
+      url: https://${{ vars.STAGING_DOMAIN || 'staging.arkhe.example.com' }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run smoke tests
+        env:
+          STAGING_BASE_URL: https://${{ vars.STAGING_DOMAIN || 'staging.arkhe.example.com' }}
+          OPS_INTERNAL_API_KEY: ${{ secrets.STAGING_OPS_INTERNAL_API_KEY }}
+        run: bash scripts/smoke-test.sh

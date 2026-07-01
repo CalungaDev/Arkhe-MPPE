@@ -547,10 +547,13 @@ export class ObservabilityService {
   private async buildWorkersCheck(): Promise<ReadinessReport['checks']['workers']> {
     const now = Date.now();
     const startupGraceMs = this.getPositiveIntConfig('OPS_HEALTH_WORKER_STARTUP_GRACE_SECONDS', 180) * 1000;
+    const heartbeatTimeoutMs = this.getPositiveIntConfig('WORKER_HEARTBEAT_TIMEOUT_MS', 0);
     const definitions = this.buildWorkerDefinitions();
     const details = definitions.map((definition) => {
       const state = this.workerHeartbeatService.getState(definition.name);
-      const staleAfterMs = Math.max(definition.intervalMs * 3, startupGraceMs);
+      const staleAfterMs = heartbeatTimeoutMs > 0
+        ? heartbeatTimeoutMs
+        : Math.max(definition.intervalMs * 3, startupGraceMs);
       const status = this.resolveWorkerStatus({
         definition,
         state,
@@ -727,6 +730,12 @@ export class ObservabilityService {
       {
         name: 'escrow-inspection-window',
         enabled: this.isEnabled('ESCROW_INSPECTION_WORKER_ENABLED', true),
+        intervalMs: 60_000,
+        required: true,
+      },
+      {
+        name: 'deposit-expiration',
+        enabled: this.isEnabled('DEPOSIT_EXPIRATION_WORKER_ENABLED', true),
         intervalMs: 60_000,
         required: true,
       },

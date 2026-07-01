@@ -126,6 +126,7 @@ describe('ReconciliationService', () => {
       listRuns: jest.fn(),
       listItems: jest.fn(),
       resolveItem: jest.fn(),
+      claimReconciliationBatch: jest.fn().mockResolvedValue([]),
     };
 
     const paymentOrchestrator = {
@@ -148,6 +149,7 @@ describe('ReconciliationService', () => {
       paymentOrchestrator as never,
       escrowService as never,
       configService as never,
+      {} as never,
     );
 
     await service.runManual({
@@ -209,6 +211,7 @@ describe('ReconciliationService', () => {
       listRuns: jest.fn(),
       listItems: jest.fn(),
       resolveItem: jest.fn(),
+      claimReconciliationBatch: jest.fn().mockResolvedValue([]),
     };
 
     const paymentOrchestrator = {
@@ -234,6 +237,7 @@ describe('ReconciliationService', () => {
       paymentOrchestrator as never,
       escrowService as never,
       configService as never,
+      {} as never,
     );
 
     await service.runManual({
@@ -297,6 +301,7 @@ describe('ReconciliationService', () => {
       listRuns: jest.fn(),
       listItems: jest.fn(),
       resolveItem: jest.fn(),
+      claimReconciliationBatch: jest.fn().mockResolvedValue([]),
     };
 
     const paymentOrchestrator = {
@@ -322,6 +327,7 @@ describe('ReconciliationService', () => {
       paymentOrchestrator as never,
       escrowService as never,
       configService as never,
+      {} as never,
     );
 
     await service.runManual({
@@ -389,6 +395,7 @@ describe('ReconciliationService', () => {
       listRuns: jest.fn(),
       listItems: jest.fn(),
       resolveItem: jest.fn(),
+      claimReconciliationBatch: jest.fn().mockResolvedValue([]),
     };
 
     const paymentOrchestrator = {
@@ -412,6 +419,7 @@ describe('ReconciliationService', () => {
       paymentOrchestrator as never,
       escrowService as never,
       configService as never,
+      {} as never,
     );
 
     await service.runManual({
@@ -496,6 +504,8 @@ describe('ReconciliationService', () => {
       listRuns: jest.fn(),
       listItems: jest.fn(),
       resolveItem: jest.fn(),
+      claimReconciliationBatch: jest.fn().mockResolvedValue(instructions),
+      releaseLock: jest.fn().mockResolvedValue(undefined),
     };
 
     const paymentOrchestrator = {
@@ -522,6 +532,7 @@ describe('ReconciliationService', () => {
       paymentOrchestrator as never,
       escrowService as never,
       configService as never,
+      repository as never,
     );
 
     const result = await service.reconcileUnknownInstructionsBatch();

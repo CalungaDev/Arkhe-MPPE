@@ -19,6 +19,8 @@ import { mapInstructionToEscrowStatus } from '../../escrow/domain/state-machine/
 import { EscrowService } from '../../escrow/application/escrow.service';
 import { PaymentOrchestratorService } from '../../payments/application/payment-orchestrator.service';
 import { ReconciliationRepository } from '../infrastructure/reconciliation.repository';
+import { PaymentInstructionRepository } from '../../payment-instruction/infrastructure/payment-instruction.repository';
+import { hostname } from 'os';
 import { readReconciliationServiceConfig } from './reconciliation-operational.config';
 
 type RunTotals = {
@@ -38,6 +40,7 @@ export class ReconciliationService {
     private readonly paymentOrchestrator: PaymentOrchestratorService,
     private readonly escrowService: EscrowService,
     private readonly configService: ConfigService,
+    private readonly paymentInstructionRepository: PaymentInstructionRepository,
   ) {}
 
   async runManual(input: {
@@ -170,10 +173,17 @@ export class ReconciliationService {
     const config = readReconciliationServiceConfig(this.configService);
     const unknownMaxAgeSeconds = config.unknownMinAgeSeconds;
     const take = config.unknownBatchSize;
+    const leaseSeconds = config.unknownLeaseSeconds ?? 300;
+    const configuredId = this.configService.get<string>('RECONCILIATION_WORKER_ID')?.trim();
+    const workerId = configuredId || `recon-${hostname()}:${process.pid}`;
 
-    const unknownInstructions = await this.reconciliationRepository.findUnknownInstructions({
-      olderThan: new Date(Date.now() - unknownMaxAgeSeconds * 1000),
-      take,
+    // Claim UNKNOWN instructions with FOR UPDATE SKIP LOCKED + distributed lease
+    const unknownInstructions = await this.paymentInstructionRepository.claimReconciliationBatch({
+      workerId,
+      limit: take,
+      leaseSeconds,
+      statuses: ['UNKNOWN' as PaymentInstructionStatus],
+      olderThanUpdatedAt: new Date(Date.now() - unknownMaxAgeSeconds * 1000),
     });
 
     const groups = new Map<string, { partnerId: string; providerCode: string; businessDate: Date }>();
@@ -193,6 +203,11 @@ export class ReconciliationService {
 
     for (const group of groups.values()) {
       await this.runManual(group);
+    }
+
+    // Release all claimed locks after processing
+    for (const instruction of unknownInstructions) {
+      await this.paymentInstructionRepository.releaseLock(instruction.id, workerId);
     }
 
     return {

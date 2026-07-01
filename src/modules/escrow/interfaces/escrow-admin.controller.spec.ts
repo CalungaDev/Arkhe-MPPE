@@ -1,5 +1,6 @@
 import { CanActivate, ExecutionContext, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { LedgerVerificationService } from '../../ledger/application/ledger-verification.service';
 import { AdminAuthGuard } from '../../auth/guards/admin-auth.guard';
 import { ResolveDisputeUseCase } from '../application/use-cases/resolve-dispute.use-case';
 import { ResetDeliveryOtpLockUseCase } from '../application/use-cases/reset-delivery-otp-lock.use-case';
@@ -26,6 +27,13 @@ describe('EscrowAdminController', () => {
       providers: [
         { provide: ResolveDisputeUseCase, useValue: resolveDisputeUseCase },
         { provide: ResetDeliveryOtpLockUseCase, useValue: resetDeliveryOtpLockUseCase },
+        {
+          provide: LedgerVerificationService,
+          useValue: {
+            verifyTransaction: jest.fn().mockResolvedValue({ isValid: true, totalEntries: 0 }),
+            verifyRecentTransactions: jest.fn().mockResolvedValue({ scanned: 0, valid: 0, corrupted: 0, errors: [] }),
+          },
+        },
       ],
     })
       .overrideGuard(AdminAuthGuard)
@@ -171,3 +179,4 @@ describe('EscrowAdminController', () => {
     expect(resolveDisputeUseCase.execute).not.toHaveBeenCalled();
   });
 });
+

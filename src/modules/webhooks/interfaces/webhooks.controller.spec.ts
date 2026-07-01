@@ -1,8 +1,8 @@
 import { CanActivate, INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { PaymentInstructionStatus, PaymentInstructionType } from '@prisma/client';
-import { PartnerPreAuthThrottlerGuard } from '../../auth/guards/partner-preauth-throttler.guard';
-import { WebhooksService } from '../application/webhooks.service';
+import { WebhookThrottlerGuard } from './webhook-throttler.guard';
+import { WebhookReceiver } from '../application/webhook-receiver.service';
 import { WebhooksController } from './webhooks.controller';
 
 class AllowWebhookPreAuthGuard implements CanActivate {
@@ -13,7 +13,7 @@ class AllowWebhookPreAuthGuard implements CanActivate {
 
 describe('WebhooksController', () => {
   let app: INestApplication;
-  const webhooksService = {
+  const webhookReceiver = {
     receiveProviderEvent: jest.fn(),
   };
 
@@ -24,11 +24,11 @@ describe('WebhooksController', () => {
       controllers: [WebhooksController],
       providers: [
         {
-          provide: WebhooksService,
-          useValue: webhooksService,
+          provide: WebhookReceiver,
+          useValue: webhookReceiver,
         },
       ],
-    }).overrideGuard(PartnerPreAuthThrottlerGuard)
+    }).overrideGuard(WebhookThrottlerGuard)
       .useValue(new AllowWebhookPreAuthGuard());
 
     const moduleRef = await testingModule.compile();
@@ -58,7 +58,7 @@ describe('WebhooksController', () => {
   });
 
   it('deve receber webhook valido e encaminhar headers, body e contexto', async () => {
-    webhooksService.receiveProviderEvent.mockResolvedValue({
+    webhookReceiver.receiveProviderEvent.mockResolvedValue({
       received: true,
       status: 'PROCESSED',
     });
@@ -100,8 +100,8 @@ describe('WebhooksController', () => {
       status: 'PROCESSED',
     });
 
-    expect(webhooksService.receiveProviderEvent).toHaveBeenCalledTimes(1);
-    const call = webhooksService.receiveProviderEvent.mock.calls[0][0];
+    expect(webhookReceiver.receiveProviderEvent).toHaveBeenCalledTimes(1);
+    const call = webhookReceiver.receiveProviderEvent.mock.calls[0][0];
     expect(call).toEqual(
       expect.objectContaining({
         provider: 'sandbox_psp',
@@ -137,6 +137,6 @@ describe('WebhooksController', () => {
     });
 
     expect(res.status).toBe(400);
-    expect(webhooksService.receiveProviderEvent).not.toHaveBeenCalled();
+    expect(webhookReceiver.receiveProviderEvent).not.toHaveBeenCalled();
   });
 });

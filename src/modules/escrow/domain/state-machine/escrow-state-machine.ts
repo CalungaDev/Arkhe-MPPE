@@ -10,7 +10,16 @@ const MANUAL_REVIEW = 'MANUAL_REVIEW' as EscrowStatus;
 
 const allowedTransitions: Record<string, readonly EscrowStatus[]> = {
   PENDING_DEPOSIT: ['FUNDS_SECURED', DEPOSIT_FAILED, DEPOSIT_EXPIRED, CANCELLED, MANUAL_REVIEW],
-  FUNDS_SECURED: ['DISPATCHED', 'DELIVERED', 'DISPUTE', 'REFUND_PENDING', MANUAL_REVIEW],
+  FUNDS_SECURED: [
+    'DISPATCHED',
+    // DELIVERED directo sem DISPATCHED e valido para bens/servicos digitais
+    // onde a entrega ocorre instantaneamente apos confirmacao de pagamento.
+    // Partner pode chamar mark-delivered sem mark-dispatched previo.
+    'DELIVERED',
+    'DISPUTE',
+    'REFUND_PENDING',
+    MANUAL_REVIEW,
+  ],
   DEPOSIT_FAILED: [MANUAL_REVIEW, CANCELLED],
   DEPOSIT_EXPIRED: [MANUAL_REVIEW, CANCELLED],
   DISPATCHED: ['DELIVERED', 'DISPUTE', 'REFUND_PENDING', MANUAL_REVIEW],

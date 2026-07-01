@@ -22,9 +22,10 @@ export function readReconciliationWorkerConfig(configService: ConfigService): { 
 
 export function readReconciliationServiceConfig(
   configService: ConfigService,
-): { unknownMinAgeSeconds: number; unknownBatchSize: number } {
+): { unknownMinAgeSeconds: number; unknownBatchSize: number; unknownLeaseSeconds: number } {
   return {
     unknownMinAgeSeconds: getPositiveIntConfig(configService, 'RECONCILIATION_UNKNOWN_MIN_AGE_SECONDS', 300),
+    unknownLeaseSeconds: getPositiveIntConfig(configService, 'RECONCILIATION_UNKNOWN_LEASE_SECONDS', 300),
     unknownBatchSize: getPositiveIntConfig(configService, 'RECONCILIATION_UNKNOWN_BATCH_SIZE', 100),
   };
 }

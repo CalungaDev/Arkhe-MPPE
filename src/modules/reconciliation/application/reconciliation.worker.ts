@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { GracefulShutdownService, GracefulShutdownWorker } from '../../../common/graceful-shutdown/graceful-shutdown.service';
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { resolveErrorCode } from '../../../common/observability/observability-log.util';
@@ -7,16 +8,27 @@ import { ReconciliationService } from './reconciliation.service';
 import { readReconciliationWorkerConfig } from './reconciliation-operational.config';
 
 @Injectable()
-export class ReconciliationWorker {
+export class ReconciliationWorker implements GracefulShutdownWorker {
   private readonly logger = new Logger(ReconciliationWorker.name);
-  private readonly workerName = 'reconciliation';
+  readonly workerName = 'reconciliation';
+  private currentRunPromise: Promise<void> | undefined;
   private isRunning = false;
 
   constructor(
     private readonly reconciliationService: ReconciliationService,
     private readonly configService: ConfigService,
     private readonly workerHeartbeatService: WorkerHeartbeatService,
-  ) {}
+    private readonly gracefulShutdownService: GracefulShutdownService,
+  ) {
+    this.gracefulShutdownService.register(this);
+  }
+
+  async shutdown(): Promise<void> {
+    this.isRunning = false;
+    if (this.currentRunPromise) {
+      await this.currentRunPromise;
+    }
+  }
 
   @Cron(CronExpression.EVERY_MINUTE)
   async handleTick(): Promise<void> {
@@ -25,13 +37,13 @@ export class ReconciliationWorker {
       return;
     }
 
-    if (this.isRunning) {
+    if (this.isRunning || this.gracefulShutdownService.isShuttingDown) {
       this.logger.warn('ReconciliationWorker ainda em execucao; ciclo ignorado para evitar concorrencia local.');
       return;
     }
 
     this.isRunning = true;
-
+    this.currentRunPromise = (async () => {
     try {
       const result = await this.reconciliationService.reconcileUnknownInstructionsBatch();
       if (result.scannedInstructions > 0) {
@@ -46,6 +58,9 @@ export class ReconciliationWorker {
       this.logger.error(`Falha no reconciliation worker: ${message}`);
     } finally {
       this.isRunning = false;
+      this.currentRunPromise = undefined;
     }
+    })();
+    await this.currentRunPromise;
   }
 }

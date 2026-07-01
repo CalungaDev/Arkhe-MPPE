@@ -4,6 +4,8 @@ import { WorkerHeartbeatService } from '../../../common/observability/worker-hea
 import { AuditExportService } from './audit-export.service';
 import { AuditExportWorker } from './audit-export.worker';
 
+const mockGracefulShutdownService = { register: jest.fn(), isShuttingDown: false, shutdownAll: jest.fn() } as any;
+
 describe('AuditExportWorker', () => {
   it('deve exportar lotes automaticos ate encontrar fila vazia', async () => {
     const auditExportService = {
@@ -23,7 +25,7 @@ describe('AuditExportWorker', () => {
     } as unknown as ConfigService;
 
     const heartbeat = new WorkerHeartbeatService();
-    const worker = new AuditExportWorker(auditExportService, configService, heartbeat);
+    const worker = new AuditExportWorker(auditExportService, configService, heartbeat, mockGracefulShutdownService);
 
     await worker.handleTick();
 

@@ -12,13 +12,17 @@ import { randomUUID } from 'crypto';
 import { Prisma } from '@prisma/client';
 import { DomainError } from '../errors/domain-error';
 import { TraceContextService } from '../observability/trace-context.service';
+import { HttpErrorCounterService } from '../observability/http-error-counter.service';
 import { buildDomainLog, buildRequestLogContext } from '../observability/observability-log.util';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
 
-  constructor(private readonly traceContextService: TraceContextService) {}
+  constructor(
+    private readonly traceContextService: TraceContextService,
+    private readonly httpErrorCounterService: HttpErrorCounterService,
+  ) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -51,6 +55,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (mapped.statusCode >= HttpStatus.INTERNAL_SERVER_ERROR) {
       this.logger.error(logLine);
+      this.httpErrorCounterService.recordError(requestId);
     } else {
       this.logger.warn(logLine);
     }

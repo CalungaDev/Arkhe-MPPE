@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pagamentos Protegidos — Arkhe Core</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+ :root {
+   --text: #0d0d0d;
+   --text-secondary: #4a4a4a;
+   --text-tertiary: #757575;
+   --border: #e0e0e0;
+   --surface: #f5f5f5;
+   --surface-raised: #ffffff;
+   --avatar-bg: #e8e8e8;
+   --track-bg: #eaeaea;
+   --accent: #2563eb;
+   --accent-hover: #1d4ed8;
+ }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #ffffff;
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+ ::selection {
+   background: #0d0d0d;
+   color: #ffffff;
+ }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+ .brand-tag {
+   position: fixed;
+   top: 24px;
+   left: 24px;
+   font-size: 0.875rem;
+   font-weight: 700;
+   color: var(--text);
+   letter-spacing: 0.06em;
+   z-index: 100;
+   user-select: none;
+ }
+
+ /* ─── Header ─── */
+ .demo-header {
+   padding: 40px 0 24px;
+   text-align: center;
+ }
+ .brand-group h1 {
+    font-size: 1.75rem;
+   font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+ }
+ .brand-group .partner-line {
+    font-size: 1rem;
+   font-weight: 600;
+   color: var(--text);
+   margin-top: 4px;
+ }
+ .brand-group .subtitle {
+    font-size: 0.875rem;
+   font-weight: 400;
+   color: var(--text-secondary);
+   margin-top: 2px;
+ }
+
+  /* ─── Demo Card ─── */
+  .demo-card-wrapper {
+    padding: 28px 0 0;
+  }
+ .demo-card {
+   background: var(--surface-raised);
+   border: 1px solid var(--border);
+   border-radius: 16px;
+   padding: 36px 32px;
+   max-width: 480px;
+   margin: 0 auto;
+   box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+   transition: opacity 0.35s cubic-bezier(0.25,0.1,0.25,1), transform 0.35s cubic-bezier(0.25,0.1,0.25,1);
+ }
+  .demo-card.fade-out {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .demo-card.fade-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Parties */
+  .demo-parties {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .party {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .party-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--avatar-bg);
+    color: var(--text);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+   flex-shrink: 0;
+   letter-spacing: 0.02em;
+   overflow: hidden;
+ }
+ .party-avatar img {
+   width: auto;
+   height: 100%;
+   transform: scale(1.6);
+   transform-origin: center center;
+ }
+ .party-info {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+  .party-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .party-role {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+  .party-divider {
+    flex-shrink: 0;
+    color: #bbbbbb;
+    display: flex;
+    align-items: center;
+  }
+  .party-divider svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Amount */
+ .demo-amount {
+   font-size: 2rem;
+   font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--text);
+    text-align: center;
+    margin-bottom: 4px;
+  }
+ .demo-amount-label {
+   font-size: 0.75rem;
+   color: var(--text-secondary);
+   text-align: center;
+   margin-bottom: 24px;
+ }
+
+  /* ─── Inline Stepper ─── */
+  .inline-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .istep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+  .istep-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.35s cubic-bezier(0.25,0.1,0.25,1),
+                border-color 0.35s cubic-bezier(0.25,0.1,0.25,1);
+  }
+  .istep-circle svg {
+    width: 16px;
+    height: 16px;
+    color: #999999;
+    transition: color 0.35s cubic-bezier(0.25,0.1,0.25,1);
+  }
+ .istep.active .istep-circle,
+ .istep.done .istep-circle {
+   background: var(--accent);
+   border-color: var(--accent);
+ }
+  .istep.active .istep-circle svg,
+  .istep.done .istep-circle svg {
+    color: #ffffff;
+  }
+ .istep-label {
+   font-size: 0.75rem;
+   font-weight: 600;
+    color: var(--text-tertiary);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    transition: color 0.35s ease;
+  }
+  .istep.active .istep-label,
+  .istep.done .istep-label {
+    color: var(--text);
+  }
+
+  /* ─── Status Bar ─── */
+ .status-bar {
+   display: flex;
+   align-items: flex-start;
+   gap: 14px;
+   background: var(--surface);
+   border-radius: 12px;
+   padding: 14px 18px;
+   min-height: 60px;
+   transition: opacity 0.25s ease;
+ }
+  .status-bar.fade-out {
+    opacity: 0;
+  }
+  .status-bar.fade-in {
+    opacity: 1;
+  }
+  .status-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--track-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.35s cubic-bezier(0.25,0.1,0.25,1);
+  }
+  .status-icon svg {
+    width: 18px;
+    height: 18px;
+    color: var(--text-tertiary);
+    transition: color 0.35s cubic-bezier(0.25,0.1,0.25,1);
+  }
+ .status-bar.active .status-icon {
+   background: var(--accent);
+ }
+  .status-bar.active .status-icon svg {
+    color: #ffffff;
+  }
+  .status-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 2px;
+  }
+ .status-title {
+   font-size: 0.875rem;
+   font-weight: 700;
+    color: var(--text-tertiary);
+    transition: color 0.35s ease;
+  }
+  .status-bar.active .status-title {
+    color: var(--text);
+  }
+ .status-desc {
+   font-size: 0.75rem;
+   font-weight: 400;
+   color: var(--text-tertiary);
+   line-height: 1.55;
+   transition: color 0.35s ease;
+ }
+  .status-bar.active .status-desc {
+    color: var(--text-secondary);
+  }
+
+  /* ─── Action Button ─── */
+  .action-area {
+    text-align: center;
+    padding: 28px 0 56px;
+  }
+ .btn {
+   display: inline-flex;
+   align-items: center;
+   gap: 8px;
+   padding: 13px 32px;
+   border-radius: 10px;
+   font-size: 0.875rem;
+   font-weight: 600;
+   letter-spacing: 0.01em;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+    font-family: inherit;
+    line-height: 1;
+    text-decoration: none;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+ .btn:focus-visible {
+   outline: 2px solid var(--accent);
+   outline-offset: 2px;
+ }
+  .btn:active {
+    transform: scale(0.97);
+  }
+ .btn-primary {
+   background: var(--accent);
+   color: #ffffff;
+ }
+ .btn-primary:hover {
+   background: var(--accent-hover);
+ }
+ .btn-primary:disabled {
+   opacity: 0.35;
+   cursor: not-allowed;
+   transform: none;
+ }
+ .btn-primary:disabled:hover {
+   background: var(--accent);
+ }
+  .btn-reset {
+    background: transparent;
+    color: var(--text-tertiary);
+    padding: 8px 16px;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: color 0.2s ease;
+  }
+ .btn-reset:focus-visible {
+   outline: 2px solid var(--accent);
+   outline-offset: 2px;
+ }
+ .btn-reset:hover {
+   color: var(--accent);
+ }
+
+  /* ─── Modal ─── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+    padding: 24px;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    visibility: visible;
+  }
+ .modal-card {
+   background: #ffffff;
+   border-radius: 16px;
+   max-width: 480px;
+    width: 100%;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    transform: translateY(12px);
+    transition: transform 0.3s cubic-bezier(0.25,0.1,0.25,1);
+  }
+  .modal-overlay.open .modal-card {
+    transform: translateY(0);
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 28px 0;
+  }
+ .modal-header h2 {
+   font-size: 1.25rem;
+   font-weight: 700;
+   letter-spacing: -0.02em;
+   line-height: 1.2;
+   color: var(--text);
+ }
+  .modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-tertiary);
+    font-size: 1.25rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+    font-family: inherit;
+    line-height: 1;
+  }
+  .modal-close:hover {
+    background: var(--surface);
+    color: var(--text);
+  }
+ .modal-close:focus-visible {
+   outline: 2px solid var(--accent);
+   outline-offset: 2px;
+ }
+  .modal-body {
+    padding: 20px 28px 28px;
+  }
+  .modal-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+ .modal-icon svg {
+   width: 24px;
+   height: 24px;
+   color: var(--accent);
+ }
+  .modal-body p {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+  .modal-body p strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 28px 24px;
+  }
+  .modal-footer .btn {
+    min-width: 140px;
+    justify-content: center;
+  }
+
+  /* ─── Trust Section ─── */
+  .trust-section {
+    padding: 0 0 56px;
+  }
+ .trust-grid {
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   gap: 1px;
+   background: var(--border);
+   border-radius: 10px;
+   overflow: hidden;
+ }
+ .trust-item {
+   display: flex;
+   align-items: flex-start;
+   gap: 14px;
+   background: var(--surface);
+   padding: 28px 24px;
+   min-height: 120px;
+ }
+  .trust-icon {
+   width: 22px;
+   height: 22px;
+   color: var(--accent);
+   flex-shrink: 0;
+   margin-top: 1px;
+ }
+  .trust-item h3 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .trust-item p {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  /* ─── Benefits Section ─── */
+  .benefits-section {
+    padding: 64px 0 56px;
+  }
+ .benefits-section h2 {
+   font-size: 1.25rem;
+   font-weight: 700;
+   letter-spacing: -0.02em;
+   line-height: 1.2;
+   color: var(--text);
+   margin-bottom: 36px;
+   text-align: center;
+ }
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+  }
+  .benefit-item {
+    position: relative;
+  }
+ .benefit-number {
+   font-size: 3rem;
+   font-weight: 700;
+    color: var(--track-bg);
+    line-height: 1;
+    margin-bottom: -4px;
+    user-select: none;
+  }
+  .benefit-item h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .benefit-item p {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+  }
+
+  /* ─── CTA Section ─── */
+  .cta-section {
+    padding: 64px 0 56px;
+    text-align: center;
+  }
+ .cta-section h2 {
+   font-size: 1.375rem;
+   font-weight: 700;
+   letter-spacing: -0.02em;
+   line-height: 1.2;
+   color: var(--text);
+    margin-bottom: 8px;
+  }
+  .cta-section .cta-sub {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .cta-response {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    margin-top: 12px;
+  }
+ .btn-cta {
+   display: inline-flex;
+   align-items: center;
+   gap: 10px;
+   padding: 15px 36px;
+   border-radius: 10px;
+   font-size: 0.9375rem;
+   font-weight: 700;
+   letter-spacing: 0.01em;
+   font-family: inherit;
+   line-height: 1;
+   cursor: pointer;
+   text-decoration: none;
+   background: #ffffff;
+   color: var(--accent);
+   border: 2px solid var(--accent);
+   transition: background 0.25s ease, color 0.25s ease;
+   -webkit-appearance: none;
+   appearance: none;
+ }
+ .btn-cta:focus-visible {
+   outline: 2px solid var(--accent);
+   outline-offset: 3px;
+ }
+ .btn-cta:hover {
+   background: var(--accent);
+   color: #ffffff;
+ }
+  .btn-cta:active {
+    transform: scale(0.97);
+  }
+  /* ─── CTA Pulse ─── */
+ @keyframes pulse-cta {
+   0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.15); }
+   50% { box-shadow: 0 0 0 12px rgba(37,99,235,0); }
+ }
+  .cta-pulse {
+    animation: pulse-cta 2s ease-in-out 3;
+  }
+
+  .cta-contact {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+    margin-top: 16px;
+  }
+  .cta-contact a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .cta-contact a:hover {
+    text-decoration: underline;
+  }
+  .cta-sep {
+    margin: 0 10px;
+    color: var(--border);
+    user-select: none;
+  }
+ .cta-gmail svg,
+ .cta-whatsapp svg {
+   vertical-align: middle;
+   margin-right: 4px;
+   width: 18px;
+   height: 18px;
+ }
+
+  /* ─── Footer ─── */
+  .demo-footer {
+    padding: 40px 0 56px;
+  }
+  .demo-footer p {
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+    text-align: center;
+  }
+  .demo-footer .powered {
+    font-size: 0.6875rem;
+    color: #aaaaaa;
+    text-align: center;
+    margin-top: 10px;
+  }
+ .demo-footer .powered a {
+   color: var(--accent);
+   font-weight: 600;
+   text-decoration: none;
+ }
+  .demo-footer .powered a:hover {
+    text-decoration: underline;
+  }
+
+ /* ─── Responsive ─── */
+  @media (max-width: 768px) {
+    .benefits-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+    .benefit-item { text-align: center; }
+    .benefit-number { text-align: center; }
+  }
+
+  @media (max-width: 640px) {
+   .brand-tag { left: 20px; top: 20px; font-size: 0.8125rem; }
+   .container { padding: 0 20px; }
+    .demo-header { padding: 32px 0 20px; }
+    .brand-group h1 { font-size: 1.25rem; }
+   .brand-group .partner-line { font-size: 0.875rem; }
+    .brand-group .subtitle { font-size: 0.8125rem; }
+    .demo-card-wrapper { padding: 28px 0 0; }
+    .demo-card { padding: 28px 20px; }
+    .demo-parties { flex-direction: column; gap: 8px; }
+    .party-divider { transform: rotate(90deg); }
+    .party { width: 100%; justify-content: center; }
+    .party-info { text-align: center; align-items: center; }
+    .party-name { font-size: 0.8125rem; }
+    .party-role { font-size: 0.6875rem; }
+    .demo-amount { font-size: 1.5rem; }
+    .inline-stepper { gap: 6px; }
+    .istep-label { font-size: 0.6875rem; letter-spacing: 0.04em; }
+    .status-bar { padding: 12px 14px; gap: 10px; }
+    .status-title { font-size: 0.8125rem; }
+    .status-desc { font-size: 0.6875rem; }
+    .trust-grid { grid-template-columns: 1fr; }
+    .trust-item { padding: 20px 18px; min-height: auto; }
+    .trust-item h3 { font-size: 0.8125rem; }
+    .trust-item p { font-size: 0.6875rem; }
+    .benefits-grid { grid-template-columns: 1fr; gap: 32px; }
+    .benefit-item { max-width: 320px; margin: 0 auto; text-align: center; }
+    .benefit-number { text-align: center; }
+    .benefit-number { font-size: 2.25rem; }
+    .benefit-item h3 { font-size: 0.875rem; }
+    .benefit-item p { font-size: 0.75rem; }
+    .cta-section { padding: 48px 0 40px; }
+    .cta-section h2 { font-size: 1.25rem; }
+    .cta-section .cta-sub { font-size: 0.8125rem; }
+    .btn { width: 100%; justify-content: center; }
+    .action-area { padding: 24px 0 40px; }
+    .btn-reset { font-size: 0.75rem; }
+    .btn-cta { width: 100%; }
+    .modal-card { margin: 12px; max-width: none; }
+    .modal-header { padding: 20px 20px 0; }
+    .modal-body { padding: 16px 20px 20px; }
+    .modal-footer { padding: 0 20px 20px; }
+    #completionHint { font-size: 0.75rem !important; }
+    .demo-footer { padding: 32px 0 40px; }
+    .demo-footer p { font-size: 0.6875rem; }
+    .demo-footer .powered { font-size: 0.625rem; }
+  }
+
+  @media (max-width: 480px) {
+   .brand-tag { left: 16px; top: 16px; font-size: 0.75rem; }
+   .container { padding: 0 16px; }
+    .demo-header { padding: 24px 0 16px; }
+    .brand-group h1 { font-size: 1.125rem; }
+    .brand-group .partner-line { font-size: 0.8125rem; }
+    .brand-group .subtitle { font-size: 0.75rem; }
+   .demo-card { padding: 24px 16px; }
+    .demo-card-wrapper { padding: 24px 0 0; }
+    .demo-amount { font-size: 1.375rem; }
+    .inline-stepper { gap: 4px; }
+    .istep-circle { width: 28px; height: 28px; }
+    .istep-circle svg { width: 14px; height: 14px; }
+    .istep-label { font-size: 0.625rem; }
+    .status-bar { padding: 10px 12px; }
+    .action-area { padding: 20px 0 32px; }
+    .btn { padding: 12px 24px; font-size: 0.8125rem; }
+    .btn-cta { padding: 13px 28px; font-size: 0.875rem; }
+    #completionHint { font-size: 0.6875rem !important; }
+    .party-avatar { width: 36px; height: 36px; font-size: 0.6875rem; }
+    .modal-card { margin: 8px; }
+    .cta-section { padding: 40px 0 32px; }
+    .demo-footer { padding: 24px 0 32px; }
+  }
+
+  @media (max-width: 380px) {
+    .container { padding: 0 16px; }
+    .brand-group h1 { font-size: 1.125rem; }
+    .brand-group .partner-line { font-size: 0.75rem; }
+    .brand-group .subtitle { font-size: 0.6875rem; }
+    .inline-stepper { gap: 2px; }
+    .istep-circle { width: 24px; height: 24px; }
+    .istep-circle svg { width: 12px; height: 12px; }
+    .istep-label { font-size: 0.5625rem; letter-spacing: 0.02em; }
+    .party-avatar { width: 32px; height: 32px; font-size: 0.625rem; }
+    .demo-card { padding: 20px 12px; }
+    .demo-amount { font-size: 1.25rem; }
+    .demo-amount-label { font-size: 0.6875rem; }
+    .trust-item { padding: 16px 14px; }
+    .cta-section { padding: 32px 0 28px; }
+    .cta-section h2 { font-size: 1.125rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="brand-tag">ARKHE LABS</div>
+
+ <div class="container">
+
+  <!-- ─── Header ─── -->
+  <header class="demo-header">
+   <div class="brand-group">
+     <h1 id="partnerTitle">Pagamentos Protegidos para o Seu Negócio</h1>
+     <p class="partner-line" id="partnerLine">Adicione escrow não‑custodial à sua infraestrutura e crie uma nova linha de receita</p>
+     <p class="subtitle">Sem licença adicional do BNA, a custódia continua consigo</p>
+   </div>
+  </header>
+
+  <!-- ─── Demo Card ─── -->
+  <section class="demo-card-wrapper" aria-label="Simulação de pagamento protegido">
+    <div class="demo-card" id="demoCard">
+
+      <!-- Parties -->
+      <div class="demo-parties">
+        <div class="party">
+         <div class="party-avatar" aria-label="Avatar do comprador"><img src="assets/comprador.jpeg" alt="João Silva"></div>
+         <div class="party-info">
+            <span class="party-name">João Silva</span>
+            <span class="party-role">Comprador</span>
+          </div>
+        </div>
+        <div class="party-divider" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+        <div class="party">
+         <div class="party-avatar" aria-label="Avatar do vendedor"><img src="assets/vendedor.avif" alt="Maria Santos"></div>
+         <div class="party-info">
+            <span class="party-name">Maria Santos</span>
+            <span class="party-role">Vendedor</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Amount -->
+      <div class="demo-amount" id="demoAmount">50.000&nbsp;Kz</div>
+      <div class="demo-amount-label">Valor protegido pela Arkhe</div>
+
+      <!-- Inline Stepper -->
+      <div class="inline-stepper" role="group" aria-label="Progresso do fluxo">
+        <div class="istep" id="istep1">
+          <span class="istep-label">Proteger</span>
+          <div class="istep-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M12 11V9a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v2"/></svg>
+          </div>
+        </div>
+        <div class="istep" id="istep2">
+          <span class="istep-label">Confirmar</span>
+          <div class="istep-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+          </div>
+        </div>
+        <div class="istep" id="istep3">
+          <span class="istep-label">Concluir</span>
+          <div class="istep-circle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Bar -->
+      <div class="status-bar" id="statusBar">
+        <div class="status-icon" id="statusIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="status-text">
+          <span class="status-title" id="statusTitle">A aguardar</span>
+          <span class="status-desc" id="statusDesc">Estado: Aguardando início da simulação.</span>
+        </div>
+    </div>
+
+    <!-- ─── Completion Hint ─── -->
+   <div id="completionHint" style="display: none; text-align: center; margin-top: 16px; font-size: 0.8125rem; color: #4a4a4a;">
+      ✅ O motor Arkhe orquestrou todo o ciclo. Agora imagine isto com a sua marca, os seus clientes e a sua infraestrutura.
+    </div>
+
+  </div>
+  </section>
+
+  <!-- ─── Action ─── -->
+  <div class="action-area">
+    <button class="btn btn-primary" id="actionBtn" aria-label="Avançar para o próximo passo">Proteger Pagamento</button>
+    <br>
+    <button class="btn-reset" id="resetBtn" aria-label="Reiniciar demonstração" style="margin-top:24px;">Reiniciar demonstração</button>
+  </div>
+
+  <!-- ─── Modal ─── -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Título</h2>
+        <button class="modal-close" id="modalClose" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="modalContinue">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── Trust Section ─── -->
+  <section class="trust-section" aria-label="Segurança e integração">
+    <div style="text-align: center; padding-bottom: 32px;">
+     <h2 style="font-size: 1.25rem; font-weight: 700; color: #0d0d0d; margin-bottom: 8px;">Porquê os seus clientes vão preferir Pagamentos Protegidos</h2>
+     <p style="font-size: 0.875rem; color: #4a4a4a; max-width: 480px; margin: 0 auto;">Segurança, transparência e confiança para qualquer transação entre duas partes.</p>
+    </div>
+    <div class="trust-grid">
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M12 11V9a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v2"/></svg>
+        <div>
+          <h3>Custódia pelo PSP</h3>
+          <p>O motor Arkhe nunca toca nos fundos. O dinheiro permanece na vossa infraestrutura regulada e supervisionada pelo BNA.</p>
+        </div>
+      </div>
+      <div class="trust-item">
+        <svg class="trust-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        <div>
+          <h3>Integração em semanas</h3>
+          <p>4 endpoints REST + webhooks. Documentação completa e suporte dedicado.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Benefits ─── -->
+  <section class="benefits-section">
+    <h2>O que ganha o seu negócio</h2>
+    <div class="benefits-grid">
+      <div class="benefit-item">
+        <div class="benefit-number" aria-hidden="true">01</div>
+        <h3>Nova receita por transação</h3>
+        <p>Cada pagamento protegido gera comissão para o seu negócio, sem custos fixos adicionais.</p>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-number" aria-hidden="true">02</div>
+        <h3>Fidelização de clientes</h3>
+        <p>Ofereça segurança nas transações e aumente a confiança dos seus utilizadores.</p>
+      </div>
+      <div class="benefit-item">
+        <div class="benefit-number" aria-hidden="true">03</div>
+        <h3>Integração em 2-4 semanas</h3>
+        <p>API REST simples, documentação clara, suporte dedicado durante toda a integração.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA ─── -->
+  <section class="cta-section">
+    <h2>Disponibilize Pagamentos Protegidos aos seus clientes</h2>
+    <p class="cta-sub">Integração em 2 a 4 semanas &middot; Suporte dedicado &middot; Sem custos fixos</p>
+    <a href="mailto:arkhelabs.comercial@gmail.com?subject=Quero oferecer Pagamentos Protegidos&body=Olá, equipa Arkhe Labs.%0D%0A%0D%0AGostaria de saber mais sobre como oferecer Pagamentos Protegidos no meu negócio.%0D%0A%0D%0A---%0D%0APor favor, preencha os seguintes dados para agendarmos uma conversa:%0D%0A%0D%0ANome:%0D%0AEmpresa:%0D%0ACargo:%0D%0ATelefone:%0D%0A%0D%0AObrigado." class="btn-cta" id="ctaBtn">
+      Quero oferecer Pagamentos Protegidos
+    </a>
+    <div class="cta-response">Respondemos em até 24 horas com um plano de integração personalizado</div>
+    <div class="cta-contact">
+      <a href="mailto:arkhelabs.comercial@gmail.com" class="cta-gmail"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" fill="#c5221f"/><path d="M1 4l11 9 11-9" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg> arkhelabs.comercial@gmail.com</a>
+      <span class="cta-sep">·</span>
+      <a href="https://wa.me/244975790346" target="_blank" rel="noopener noreferrer" class="cta-whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#25d366"/><path d="M17.5 14.6c-.3-.15-1.8-.88-2.07-.98-.27-.1-.47-.15-.67.16-.2.31-.8 1-.98 1.2-.18.2-.35.23-.65.08-.3-.15-1.3-.48-2.48-1.52-.92-.8-1.53-1.8-1.72-2.12-.19-.32-.01-.48.14-.64.14-.14.31-.36.45-.54.14-.18.21-.31.31-.52.1-.21.05-.39-.03-.54-.08-.15-.7-1.64-.95-2.25-.25-.61-.5-.53-.68-.54-.18-.01-.38-.01-.59-.01-.21 0-.53.08-.81.38-.28.3-1.08 1.04-1.08 2.54 0 1.5 1.1 2.94 1.26 3.15.16.21 2.17 3.3 5.26 4.62 3.09 1.32 3.09.86 3.64.8.55-.06 1.58-.62 1.79-1.22.21-.6.26-1.09.18-1.26-.08-.17-.28-.29-.58-.44z" fill="#fff"/></svg> +244 975 790 346</a>
+    </div>
+  </section>
+
+</div>
+
+<footer class="demo-footer">
+  <div class="container">
+    <p>Ambiente de demonstração &middot; dados sintéticos, nenhum dinheiro real envolvido.</p>
+    <p class="powered">Powered by <a href="#">Arkhe</a> &middot; Tecnologia de Pagamentos Protegidos</p>
+  </div>
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  var passo = 0;
+  var animating = false;
+
+  var titulos = [
+    'A aguardar',
+    'Protegido',
+    'Entrega Confirmada',
+    'Concluído'
+  ];
+
+  var descricoes = [
+    'Estado: Aguardando início da simulação.',
+    'O dinheiro está custodiado pelo PSP. Ninguém lhe toca até à confirmação.',
+    'O comprador confirmou a receção. Os fundos serão libertados para o vendedor.',
+    'O pagamento foi libertado com sucesso para o vendedor.'
+  ];
+
+ var botoes = [
+   'Proteger Pagamento',
+   'Confirmar Entrega',
+   'Libertar para o Vendedor'
+ ];
+
+  var iconesStatus = [
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M12 11V9a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v2"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>'
+  ];
+
+  /* Modal content per step (index = passo before execution) */
+  var modalConteudos = [
+    {
+      titulo: 'Proteger Pagamento',
+      icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M12 11V9a1 1 0 0 1 1-1h0a1 1 0 0 1 1 1v2"/></svg>',
+      descricao: 'O comprador <strong>João Silva</strong> inicia um pagamento de <strong>50.000 Kz</strong> para o vendedor <strong>Maria Santos</strong>. O motor Arkhe cria uma transação de escrow não-custodial: o valor é bloqueado na infraestrutura do PSP — o Arkhe nunca detém os fundos. A transação fica no estado <strong>FUNDS_SECURED</strong>, visível para ambas as partes.'
+    },
+    {
+      titulo: 'Confirmar Entrega',
+      icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
+      descricao: 'O comprador <strong>João Silva</strong> confirma que recebeu o produto ou serviço. O Arkhe regista a confirmação de entrega (<em>mark-delivered</em>) e prepara a instrução de libertação dos fundos. O estado da transação passa a <strong>DELIVERED</strong>. O PSP é notificado para executar a transferência.'
+    },
+    {
+      titulo: 'Libertar Pagamento',
+      icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>',
+      descricao: 'O motor Arkhe emite uma <strong>instrução de pagamento</strong> do tipo <strong>RELEASE</strong> para o PSP. O PSP executa a transferência de <strong>50.000 Kz</strong> da conta custodiada para o vendedor <strong>Maria Santos</strong>. A transação de escrow é concluída com sucesso — estado <strong>COMPLETED</strong>.'
+    }
+  ];
+
+  /* DOM refs */
+  var card = document.getElementById('demoCard');
+  var statusBar = document.getElementById('statusBar');
+  var statusIcon = document.getElementById('statusIcon');
+  var statusTitle = document.getElementById('statusTitle');
+  var statusDesc = document.getElementById('statusDesc');
+  var actionBtn = document.getElementById('actionBtn');
+  var resetBtn = document.getElementById('resetBtn');
+
+  var istep1 = document.getElementById('istep1');
+  var istep2 = document.getElementById('istep2');
+  var istep3 = document.getElementById('istep3');
+
+  var modalOverlay = document.getElementById('modalOverlay');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalBody = document.getElementById('modalBody');
+  var modalContinue = document.getElementById('modalContinue');
+  var modalClose = document.getElementById('modalClose');
+
+  /* ─── Personalização via URL ─── */
+  function getParam(name) {
+    var match = location.search.match(new RegExp('[?&]' + name + '=([^&]+)'));
+    return match ? decodeURIComponent(match[1].replace(/\+/g, ' ')) : null;
+  }
+
+  var partnerName = getParam('partner');
+  if (partnerName) {
+    document.getElementById('partnerTitle').textContent = 'Pagamentos Protegidos com ' + partnerName;
+    document.title = 'Pagamentos Protegidos \u2014 ' + partnerName;
+  }
+
+ /* ─── Modal ─── */
+  function abrirModal() {
+    var conteudo = modalConteudos[passo];
+    modalTitle.textContent = conteudo.titulo;
+    modalBody.innerHTML =
+      '<div class="modal-icon" aria-hidden="true">' + conteudo.icone + '</div>' +
+      '<p>' + conteudo.descricao + '</p>';
+    modalOverlay.classList.add('open');
+  }
+
+  function fecharModal() {
+    modalOverlay.classList.remove('open');
+  }
+
+  /* ─── Atualizar interface ─── */
+  function atualizarUI() {
+    if (passo === 0) {
+      statusBar.classList.remove('active');
+    } else {
+      statusBar.classList.add('active');
+    }
+
+    statusBar.classList.remove('fade-in');
+    statusBar.classList.add('fade-out');
+
+    setTimeout(function() {
+      statusTitle.textContent = titulos[passo];
+      statusDesc.textContent = descricoes[passo];
+      statusIcon.innerHTML = iconesStatus[passo];
+      statusBar.classList.remove('fade-out');
+      statusBar.classList.add('fade-in');
+    }, 150);
+
+    var ativos = passo;
+    istep1.classList.toggle('done', ativos >= 1);
+    istep1.classList.toggle('active', ativos === 0 || ativos === 1);
+    istep2.classList.toggle('done', ativos >= 2);
+    istep2.classList.toggle('active', ativos === 2);
+    istep3.classList.toggle('done', ativos >= 3);
+    istep3.classList.toggle('active', ativos === 3);
+
+    actionBtn.style.display = '';
+    if (passo < 3) {
+      actionBtn.textContent = botoes[passo];
+      actionBtn.className = 'btn btn-primary';
+      actionBtn.disabled = false;
+   } else {
+     actionBtn.style.display = 'none';
+   }
+
+   /* CTA pulse on completion */
+   var ctaBtn = document.getElementById('ctaBtn');
+   if (passo === 3) {
+     ctaBtn.classList.add('cta-pulse');
+   } else {
+     ctaBtn.classList.remove('cta-pulse');
+   }
+
+    /* Completion hint */
+   var hint = document.getElementById('completionHint');
+   if (hint) {
+     hint.style.display = (passo === 3) ? 'block' : 'none';
+   }
+ }
+
+  /* ─── Transição (após fechar modal) ─── */
+  function transitar() {
+    if (animating || passo >= 3) return;
+    animating = true;
+
+    card.classList.add('fade-out');
+    card.classList.remove('fade-in');
+
+    setTimeout(function() {
+      passo++;
+      atualizarUI();
+      card.classList.remove('fade-out');
+      card.classList.add('fade-in');
+      animating = false;
+    }, 350);
+  }
+
+  /* ─── Handler: botão ação → abre modal ─── */
+ function onClickAcao() {
+   if (animating || passo >= 3) return;
+   if (passo === 0) {
+     abrirModal();
+   } else {
+     transitar();
+   }
+ }
+
+  /* ─── Handler: confirmar modal → fecha e avança ─── */
+  function onConfirmarModal() {
+    fecharModal();
+    transitar();
+  }
+
+  /* ─── Reset ─── */
+  function reiniciar() {
+    if (animating) return;
+    fecharModal();
+    passo = 0;
+    animating = true;
+
+    card.classList.add('fade-out');
+    card.classList.remove('fade-in');
+
+    setTimeout(function() {
+      actionBtn.style.display = '';
+      actionBtn.textContent = botoes[0];
+      actionBtn.className = 'btn btn-primary';
+      actionBtn.disabled = false;
+      atualizarUI();
+      card.classList.remove('fade-out');
+      card.classList.add('fade-in');
+      animating = false;
+    }, 350);
+  }
+
+  /* ─── Event listeners ─── */
+  actionBtn.addEventListener('click', onClickAcao);
+  resetBtn.addEventListener('click', reiniciar);
+  modalContinue.addEventListener('click', onConfirmarModal);
+  modalClose.addEventListener('click', fecharModal);
+  modalOverlay.addEventListener('click', function(e) {
+    if (e.target === modalOverlay) fecharModal();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modalOverlay.classList.contains('open')) {
+      fecharModal();
+    }
+  });
+
+  /* ─── Inicializar ─── */
+  card.classList.add('fade-in');
+  atualizarUI();
+})();
+</script>
+
+</body>
+</html>

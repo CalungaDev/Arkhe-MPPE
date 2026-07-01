@@ -12,7 +12,8 @@ import { SecretsAuditSigningAdapter } from './infrastructure/signing/secrets-aud
 import { LocalAuditStorageAdapter } from './infrastructure/storage/local-audit-storage.adapter';
 import { S3ObjectLockAuditStorageAdapter } from './infrastructure/storage/s3-object-lock-audit-storage.adapter';
 import { WormLocalAuditStorageAdapter } from './infrastructure/storage/worm-local-audit-storage.adapter';
-import { AuditExportAdminController } from './interfaces/audit-export-admin.controller';
+// Reativar quando: admin dashboard disponivel para gestao de exportacao de auditoria
+// import { AuditExportAdminController } from './interfaces/audit-export-admin.controller';
 
 export function assertAuditExportProductionSafety(input: {
   nodeEnv: string;
@@ -145,7 +146,10 @@ export function assertAuditExportProductionSafety(input: {
       },
     },
   ],
-  controllers: [AuditExportAdminController],
+  controllers: [
+    // Reativar quando: admin dashboard disponivel para gestao de exportacao de auditoria
+    // AuditExportAdminController,
+  ],
   exports: [AuditExportService],
 })
 export class AuditExportModule {}

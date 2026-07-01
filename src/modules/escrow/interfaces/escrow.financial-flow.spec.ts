@@ -15,10 +15,13 @@ import { PartnerAuthGuard } from '../../auth/guards/partner-auth.guard';
 import { PartnerPreAuthThrottlerGuard } from '../../auth/guards/partner-preauth-throttler.guard';
 import { PartnerThrottlerGuard } from '../../auth/guards/partner-throttler.guard';
 import { AdminAuthGuard } from '../../auth/guards/admin-auth.guard';
+import { AdminLoginThrottlerGuard } from '../../auth/guards/admin-login-throttler.guard';
+import { WebhookThrottlerGuard } from '../../webhooks/interfaces/webhook-throttler.guard';
 import { PartnersController } from '../../partners/interfaces/partners.controller';
 import { PartnersService } from '../../partners/application/partners.service';
 import { WebhooksController } from '../../webhooks/interfaces/webhooks.controller';
-import { WebhooksService } from '../../webhooks/application/webhooks.service';
+import { WebhookReceiver } from '../../webhooks/application/webhook-receiver.service';
+import { LedgerVerificationService } from '../../ledger/application/ledger-verification.service';
 import { EscrowController } from './escrow.controller';
 import { CreateEscrowUseCase } from '../application/use-cases/create-escrow.use-case';
 import { RequestReleaseUseCase } from '../application/use-cases/request-release.use-case';
@@ -79,6 +82,7 @@ type LedgerRow = {
   amountMinor: bigint;
   currency: string;
   reference: string;
+  ledgerHash: string | null;
   createdAt: Date;
 };
 
@@ -135,7 +139,7 @@ describe('Sprint 3 - Fluxo financeiro ponta a ponta', () => {
     listLedgerEntriesForPartner: jest.fn(),
   };
 
-  const webhooksService = {
+  const webhookReceiver = {
     receiveProviderEvent: jest.fn(),
   };
 
@@ -196,6 +200,7 @@ describe('Sprint 3 - Fluxo financeiro ponta a ponta', () => {
         amountMinor,
         currency,
         reference: `STATUS:${status}`,
+        ledgerHash: null,
         createdAt: new Date(),
       });
     }
@@ -376,7 +381,7 @@ describe('Sprint 3 - Fluxo financeiro ponta a ponta', () => {
       store.ledger.filter((row) => row.partnerId === partnerId && row.transactionId === id),
     );
 
-    webhooksService.receiveProviderEvent.mockImplementation(async (input: {
+    webhookReceiver.receiveProviderEvent.mockImplementation(async (input: {
       partnerId?: string;
       providerEventId?: string;
       event: ProviderWebhookEventDto;
@@ -466,8 +471,15 @@ describe('Sprint 3 - Fluxo financeiro ponta a ponta', () => {
           useValue: escrowRepository,
         },
         {
-          provide: WebhooksService,
-          useValue: webhooksService,
+          provide: WebhookReceiver,
+          useValue: webhookReceiver,
+        },
+        {
+          provide: LedgerVerificationService,
+          useValue: {
+            verifyTransaction: jest.fn().mockResolvedValue({ isValid: true, totalEntries: 0 }),
+            verifyRecentTransactions: jest.fn().mockResolvedValue({ scanned: 0, valid: 0, corrupted: 0, errors: [] }),
+          },
         },
       ],
     })
@@ -493,6 +505,10 @@ describe('Sprint 3 - Fluxo financeiro ponta a ponta', () => {
         },
       })
       .overrideGuard(PartnerThrottlerGuard)
+      .useValue(new AllowAllGuard())
+      .overrideGuard(AdminLoginThrottlerGuard)
+      .useValue(new AllowAllGuard())
+      .overrideGuard(WebhookThrottlerGuard)
       .useValue(new AllowAllGuard())
       .compile();
 

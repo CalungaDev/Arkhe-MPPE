@@ -1,0 +1,96 @@
+services:
+  app:
+    image: ghcr.io/${GITHUB_REPOSITORY_OWNER:-arkhe}/arkhe-core:${IMAGE_TAG:-latest}
+    container_name: arkhe-core-staging-app
+    env_file:
+      - .env.staging
+    environment:
+      NODE_ENV: staging
+      PORT: 3000
+      DATABASE_URL: postgresql://arkhe:${POSTGRES_PASSWORD:-change-me}@postgres:5432/arkhe_core?schema=public
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      TRUST_PROXY: "true"
+      TRUST_PROXY_HOPS: "1"
+      AUDIT_EXPORT_BASE_DIR: /var/lib/arkhe/audit-exports
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - staging_audit_exports:/var/lib/arkhe/audit-exports
+    healthcheck:
+      test: ["CMD-SHELL", "node -e "fetch('http://127.0.0.1:3000/api/v1/ops/health/live').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+    networks:
+      - arkhe-staging
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: arkhe-core-staging-postgres
+    environment:
+      POSTGRES_USER: arkhe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: arkhe_core
+    volumes:
+      - staging_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U arkhe -d arkhe_core"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - arkhe-staging
+
+  redis:
+    image: redis:7-alpine
+    container_name: arkhe-core-staging-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - staging_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - arkhe-staging
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: arkhe-core-staging-caddy
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      APP_DOMAIN: ${STAGING_DOMAIN:-staging.arkhe.example.com}
+      CADDY_EMAIL: ${CADDY_EMAIL:-ops@example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - staging_caddy_data:/data
+      - staging_caddy_config:/config
+    restart: unless-stopped
+    networks:
+      - arkhe-staging
+
+volumes:
+  staging_pg_data:
+  staging_redis_data:
+  staging_audit_exports:
+  staging_caddy_data:
+  staging_caddy_config:
+
+networks:
+  arkhe-staging:
+    driver: bridge

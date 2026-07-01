@@ -1,0 +1,269 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "Arkhe Core - Partner API",
+    "description": "Coleção de endpoints para integração com o motor de escrow Arkhe Core.\n\nInclui operações de ciclo de vida completo: criar escrow, consultar estado, gerir cumprimento, solicitar libertação/reembolso, abrir disputa e verificar o ledger técnico.\n\nPara começar:\n1. Importar a collection (File → Import)\n2. Configurar as variáveis de ambiente (baseUrl, partnerId, apiKey)\n3. Executar os pedidos por ordem lógica",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "partnerId",
+      "value": "<PARTNER_ID>",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "<API_KEY>",
+      "type": "string"
+    },
+    {
+      "key": "escrowId",
+      "value": "<ESCROW_ID>",
+      "type": "string"
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "{{$guid}}",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Criar escrow",
+      "description": "Cria um novo escrow no estado PENDING_DEPOSIT. O comprador precisa de depositar o valor para que o escrow avance. O header Idempotency-Key evita duplicados.",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amountMinor\": \"1000000\",\n  \"currency\": \"AOA\",\n  \"buyerReference\": \"buyer_001\",\n  \"sellerReference\": \"seller_001\",\n  \"description\": \"Produto de teste via Postman\",\n  \"externalReference\": \"order_123\",\n  \"metadata\": { \"source\": \"postman\" }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar escrow",
+      "description": "Devolve o estado atual do escrow, incluindo montante, moeda, versão e timestamps.",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar instruções de pagamento",
+      "description": "Lista todas as instruções de pagamento (DEPOSIT, RELEASE, REFUND) associadas ao escrow, com estado, montante e provedor.",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}/payment-instructions",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}", "payment-instructions"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ver extrato do ledger",
+      "description": "Devolve o livro-razão do escrow com todas as entradas ordenadas cronologicamente, incluindo hash de cada bloco.",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}/ledger",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}", "ledger"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Verificar integridade do ledger",
+      "description": "Verifica a cadeia de hashes do ledger e confirma que nenhuma entrada foi alterada ou removida. Retorna isValid e totalEntries.",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}/ledger/verify",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}", "ledger", "verify"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Marcar como enviado",
+      "description": "Regista que o produto foi expedido (estado DISPATCHED). Apenas para escrows com cumprimento físico.",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Enviado via transportadora XPTO\",\n  \"trackingReference\": \"TRACK123\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}/mark-dispatched",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}", "mark-dispatched"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Marcar como entregue",
+      "description": "Regista que o produto foi entregue ao comprador (estado DELIVERED).",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Entregue ao comprador\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}/mark-delivered",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}", "mark-delivered"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Solicitar libertação",
+      "description": "Solicita a libertação dos fundos para o vendedor. Cria uma PaymentInstruction do tipo RELEASE no estado PENDING.",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"provider\": \"SANDBOX_PSP\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}/request-release",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}", "request-release"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Solicitar reembolso",
+      "description": "Solicita o reembolso dos fundos ao comprador. Necessário indicar o provedor e o motivo.",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"provider\": \"SANDBOX_PSP\",\n  \"reason\": \"Devolução acordada entre as partes\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}/request-refund",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}", "request-refund"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Abrir disputa",
+      "description": "Abre uma disputa no escrow. O estado passa a DISPUTE e o processo de libertação fica suspenso até resolução.",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" },
+          { "key": "Idempotency-Key", "value": "{{idempotencyKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Produto não corresponde ao anunciado\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/escrows/{{escrowId}}/open-dispute",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "escrows", "{{escrowId}}", "open-dispute"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Health check de webhooks",
+      "description": "Verifica se o parceiro consegue alcançar o endpoint de webhooks e se a autenticação está válida. Útil para diagnóstico de conectividade.",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "x-partner-id", "value": "{{partnerId}}" },
+          { "key": "x-api-key", "value": "{{apiKey}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/webhooks/health-check",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "webhooks", "health-check"]
+        }
+      },
+      "response": []
+    }
+  ]
+}

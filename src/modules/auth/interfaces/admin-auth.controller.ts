@@ -1,6 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { AdminSessionService } from '../services/admin-session.service';
+import { AdminLoginThrottlerGuard } from '../guards/admin-login-throttler.guard';
 import { AdminLoginDto } from './dto/admin-login.dto';
 
 @ApiTags('Admin')
@@ -9,6 +11,8 @@ export class AdminAuthController {
   constructor(private readonly adminSessionService: AdminSessionService) {}
 
   @Post('login')
+  @UseGuards(AdminLoginThrottlerGuard)
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @ApiOperation({
     summary: 'Start an admin session with credentials and MFA when configured.',
   })

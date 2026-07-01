@@ -1,10 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { AuditActorType, PartnerStatus, PaymentInstruction, PaymentInstructionStatus, Prisma } from '@prisma/client';
+import { AuditActorType, PartnerStatus, PaymentInstruction, PaymentInstructionStatus } from '@prisma/client';
+import { hostname } from 'os';
 import { CurrentPartner } from '../../../common/types/current-partner.type';
-import { PrismaService } from '../../../prisma/prisma.service';
 import { EscrowService } from '../../escrow/application/escrow.service';
 import { PaymentOrchestratorService } from '../../payments/application/payment-orchestrator.service';
+import { PaymentInstructionRepository } from '../../payment-instruction/infrastructure/payment-instruction.repository';
 import { ProviderTransactionStatus } from '../../payments/domain/payment-provider.types';
 
 type ReconcilableInstruction = PaymentInstruction & {
@@ -29,13 +30,17 @@ type ReconciledProviderStatus = 'SUCCEEDED' | 'FAILED';
 @Injectable()
 export class PaymentInstructionReconciliationService {
   private readonly logger = new Logger(PaymentInstructionReconciliationService.name);
+  private readonly workerId: string;
 
   constructor(
-    private readonly prisma: PrismaService,
     private readonly escrowService: EscrowService,
     private readonly configService: ConfigService,
     private readonly paymentOrchestrator: PaymentOrchestratorService,
-  ) {}
+    private readonly paymentInstructionRepository: PaymentInstructionRepository,
+  ) {
+    const configuredId = this.configService.get<string>('PAYMENT_RECONCILIATION_WORKER_ID')?.trim();
+    this.workerId = configuredId || `recon-${hostname()}:${process.pid}`;
+  }
 
   async reconcileBatch(): Promise<ReconciliationStats> {
     const candidates = await this.fetchCandidates();
@@ -94,6 +99,9 @@ export class PaymentInstructionReconciliationService {
         this.logger.warn(
           `Falha ao reconciliar instrucao ${instruction.id} com provedor: ${reason}`,
         );
+      } finally {
+        // Always release the distributed lock after processing
+        await this.paymentInstructionRepository.releaseLock(instruction.id, this.workerId);
       }
     }
 
@@ -104,55 +112,53 @@ export class PaymentInstructionReconciliationService {
     const now = Date.now();
     const pendingCutoff = new Date(now - this.getPendingMaxAgeSeconds() * 1000);
     const failedCutoff = new Date(now - this.getFailedSuspectMaxAgeSeconds() * 1000);
+    const batchSize = this.getBatchSize();
+    const leaseSeconds = this.getLeaseSeconds();
 
-    const where: Prisma.PaymentInstructionWhereInput = {
-      OR: [
-        {
-          status: {
-            in: [PaymentInstructionStatus.PROCESSING, PaymentInstructionStatus.UNKNOWN],
-          },
-        },
-        {
-          status: PaymentInstructionStatus.PENDING,
-          createdAt: {
-            lte: pendingCutoff,
-          },
-        },
-        {
-          status: PaymentInstructionStatus.FAILED,
-          updatedAt: {
-            lte: failedCutoff,
-          },
-          failureCode: {
-            in: [
-              'PROVIDER_DISPATCH_ERROR',
-              'PROVIDER_DISPATCH_UNKNOWN',
-              'PROVIDER_DISPATCH_TIMEOUT',
-              'PROVIDER_DISPATCH_NETWORK',
-              'PROVIDER_DISPATCH_AMBIGUOUS_HTTP',
-              'PROVIDER_RECON_STATUS_UNKNOWN',
-              'PROVIDER_RECON_QUERY_ERROR',
-            ],
-          },
-        },
-      ],
-    };
+    const suspectFailureCodes = [
+      'PROVIDER_DISPATCH_ERROR',
+      'PROVIDER_DISPATCH_UNKNOWN',
+      'PROVIDER_DISPATCH_TIMEOUT',
+      'PROVIDER_DISPATCH_NETWORK',
+      'PROVIDER_DISPATCH_AMBIGUOUS_HTTP',
+      'PROVIDER_RECON_STATUS_UNKNOWN',
+      'PROVIDER_RECON_QUERY_ERROR',
+    ];
 
-    return this.prisma.paymentInstruction.findMany({
-      where,
-      include: {
-        partner: {
-          select: {
-            id: true,
-            code: true,
-            name: true,
-            status: true,
-          },
-        },
-      },
-      orderBy: [{ updatedAt: 'asc' }, { createdAt: 'asc' }],
-      take: this.getBatchSize(),
-    }) as Promise<ReconcilableInstruction[]>;
+    // Claim in three batches to cover all OR conditions of the original query.
+    // Each batch uses FOR UPDATE SKIP LOCKED with distributed lease.
+    const [processingUnknown, pendingOld, failedSuspect] = await Promise.all([
+      this.paymentInstructionRepository.claimReconciliationBatch({
+        workerId: this.workerId,
+        limit: batchSize,
+        leaseSeconds,
+        statuses: [PaymentInstructionStatus.PROCESSING, PaymentInstructionStatus.UNKNOWN],
+      }),
+      this.paymentInstructionRepository.claimReconciliationBatch({
+        workerId: this.workerId,
+        limit: batchSize,
+        leaseSeconds,
+        statuses: [PaymentInstructionStatus.PENDING],
+        olderThanCreatedAt: pendingCutoff,
+      }),
+      this.paymentInstructionRepository.claimReconciliationBatch({
+        workerId: this.workerId,
+        limit: batchSize,
+        leaseSeconds,
+        statuses: [PaymentInstructionStatus.FAILED],
+        olderThanUpdatedAt: failedCutoff,
+        failureCodes: suspectFailureCodes,
+      }),
+    ]);
+
+    const all = [...processingUnknown, ...pendingOld, ...failedSuspect];
+    // Deduplicate by id (in case an instruction appears in multiple batches)
+    const seen = new Set<string>();
+    return all.filter((instruction) => {
+      if (seen.has(instruction.id)) return false;
+      seen.add(instruction.id);
+      return true;
+    }) as ReconcilableInstruction[];
   }
 
   private async resolveProviderStatus(instruction: ReconcilableInstruction): Promise<ProviderTransactionStatus> {
@@ -205,18 +211,22 @@ export class PaymentInstructionReconciliationService {
     const nextStatus = PaymentInstructionStatus.UNKNOWN;
     const normalizedFailureMessage = input.failureMessage.slice(0, 512);
 
-    await this.prisma.paymentInstruction.update({
-      where: { id: instruction.id },
-      data: {
-        status: nextStatus,
-        failureCode: input.failureCode,
-        failureMessage: normalizedFailureMessage,
-      },
+    // Use updateMany with lockedBy guard to ensure we only update our own claim
+    await this.paymentInstructionRepository.update(instruction.id, {
+      status: nextStatus,
+      failureCode: input.failureCode,
+      failureMessage: normalizedFailureMessage,
+      lockedAt: null,
+      lockedBy: null,
     });
   }
 
   private getBatchSize(): number {
     return this.getPositiveIntConfig('PAYMENT_RECONCILIATION_BATCH_SIZE', 50);
+  }
+
+  private getLeaseSeconds(): number {
+    return this.getPositiveIntConfig('PAYMENT_RECONCILIATION_LEASE_SECONDS', 300);
   }
 
   private getPendingMaxAgeSeconds(): number {

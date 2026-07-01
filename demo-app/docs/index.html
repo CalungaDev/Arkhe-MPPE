@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Reference · Arkhe Pagamento Protegido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       ARKHE DESIGN SYSTEM v1.0 — Header partilhado
+       ============================================================ */
+    :root {
+      --color-black: #0a0a0a;
+      --color-white: #ffffff;
+      --color-gray-50: #fafafa;
+      --color-gray-100: #f5f5f5;
+      --color-gray-200: #e5e5e5;
+      --color-gray-400: #a3a3a3;
+      --color-gray-600: #525252;
+      --border-thin: 1px solid var(--color-gray-200);
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0; padding: 0;
+      font-family: var(--font-family);
+      background: var(--color-gray-50);
+    }
+
+    .api-header {
+      background: var(--color-white);
+      border-bottom: var(--border-thin);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .api-header h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--color-black);
+      margin: 0;
+    }
+    .api-header nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .api-header nav a {
+      color: var(--color-gray-600);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .api-header nav a:hover {
+      color: var(--color-black);
+    }
+    .api-header nav a.active {
+      color: var(--color-black);
+      font-weight: 600;
+    }
+    .api-header .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border: var(--border-thin);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-black);
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .api-header .back-link:hover {
+      background: var(--color-gray-100);
+    }
+    .api-header .back-link i {
+      font-size: 14px;
+    }
+  </style>
+  <script src="https://unpkg.com/@phosphor-icons/web@latest"></script>
+</head>
+<body>
+  <header class="api-header">
+    <h1>Arkhe · Pagamento Protegido</h1>
+    <nav>
+      <a href="/demo/" class="back-link"><i class="ph ph-arrow-left"></i> Voltar ao Demo Kit</a>
+      <a href="/demo/">Demo</a>
+      <a href="/demo/docs/" class="active">API Docs</a>
+      <a href="/how-it-works/">Como Funciona</a>
+    </nav>
+  </header>
+
+  <script id="api-reference" type="application/json">
+  {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Arkhe · Pagamento Protegido — API de Demonstração",
+      "description": "API do motor de orquestração de pagamentos protegidos. O Arkhe não movimenta dinheiro — orquestra as regras de libertação do valor retido no PSP. Esta API de demonstração simula o fluxo completo com identidade por telefone, moeda AOA e janela de confirmação.",
+      "version": "1.0.0",
+      "contact": {
+        "name": "Arkhe",
+        "url": "https://arkhe.co.ao"
+      }
+    },
+    "servers": [
+      { "url": "/api/v1", "description": "Demo Kit (sandbox)" }
+    ],
+    "tags": [
+      { "name": "Pagamento Protegido", "description": "Criação, protecção, cumprimento, confirmação e liquidação de pagamentos protegidos." }
+    ],
+    "paths": {
+      "/demo/payments": {
+        "post": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Criar pagamento protegido",
+          "description": "Cria uma transacção com valor cativo. Quem paga é debitado mas o montante permanece bloqueado no PSP até que as condições do acordo sejam satisfeitas.",
+          "operationId": "createPayment",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CreatePaymentRequest" },
+                "example": {
+                  "amount": 150000,
+                  "buyer_phone": "+244 923 456 789",
+                  "seller_phone": "+244 912 345 678",
+                  "description": "Arrendamento T2 Camama — renda de Junho",
+                  "inspectionWindowHours": 48
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "Pagamento protegido criado",
+              "content": {
+                "application/json": {
+                  "schema": { "$ref": "#/components/schemas/PaymentResponse" }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/demo/payments/{id}": {
+        "get": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Consultar pagamento",
+          "description": "Devolve o estado actual do pagamento protegido, incluindo o contador da janela de confirmação.",
+          "operationId": "getPayment",
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "pay_000001" }
+          ],
+          "responses": {
+            "200": { "description": "Pagamento encontrado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentResponse" } } } },
+            "404": { "description": "Pagamento não encontrado" }
+          }
+        }
+      },
+      "/demo/payments/{id}/approve": {
+        "post": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Activar protecção",
+          "description": "Simula a confirmação do PSP. O estado transita de CREATED para FUNDS_PROTECTED. O Arkhe orquestra o bloqueio lógico do valor no PSP.",
+          "operationId": "approvePayment",
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "pay_000001" }
+          ],
+          "responses": {
+            "200": { "description": "Protecção activada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentResponse" } } } },
+            "400": { "description": "Transição inválida" },
+            "404": { "description": "Não encontrado" }
+          }
+        }
+      },
+      "/demo/payments/{id}/deliver": {
+        "post": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Registar cumprimento",
+          "description": "Quem recebe confirma que o produto foi entregue ou o serviço foi prestado. Transita de FUNDS_PROTECTED para DELIVERED. Inicia o prazo de confirmação.",
+          "operationId": "deliverPayment",
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "pay_000001" }
+          ],
+          "responses": {
+            "200": { "description": "Cumprimento registado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentResponse" } } } },
+            "400": { "description": "Transição inválida" },
+            "404": { "description": "Não encontrado" }
+          }
+        }
+      },
+      "/demo/payments/{id}/confirm": {
+        "post": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Confirmar recepção",
+          "description": "Quem paga confirma que o produto ou serviço corresponde ao acordado. Transita de DELIVERED para WAITING_CONFIRMATION.",
+          "operationId": "confirmPayment",
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "pay_000001" }
+          ],
+          "responses": {
+            "200": { "description": "Recepção confirmada", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentResponse" } } } },
+            "400": { "description": "Transição inválida" },
+            "404": { "description": "Não encontrado" }
+          }
+        }
+      },
+      "/demo/payments/{id}/release": {
+        "post": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Libertar pagamento",
+          "description": "Transita de WAITING_CONFIRMATION para COMPLETED. O Arkhe envia a instrução de libertação para o PSP.",
+          "operationId": "releasePayment",
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "pay_000001" }
+          ],
+          "responses": {
+            "200": { "description": "Pagamento libertado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentResponse" } } } },
+            "400": { "description": "Transição inválida" },
+            "404": { "description": "Não encontrado" }
+          }
+        }
+      },
+      "/demo/payments/{id}/refund": {
+        "post": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Reembolsar quem paga",
+          "description": "Transita de WAITING_CONFIRMATION para REFUNDED. Devolve o montante a quem pagou.",
+          "operationId": "refundPayment",
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "pay_000001" }
+          ],
+          "responses": {
+            "200": { "description": "Reembolso efectuado", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentResponse" } } } },
+            "400": { "description": "Transição inválida" },
+            "404": { "description": "Não encontrado" }
+          }
+        }
+      },
+      "/demo/payments/{id}/dispute": {
+        "post": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Abrir disputa",
+          "description": "Quem paga contesta o cumprimento do acordo. O valor permanece cativo. Transita para DISPUTE.",
+          "operationId": "disputePayment",
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "pay_000001" }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/DisputeRequest" }
+              }
+            }
+          },
+          "responses": {
+            "200": { "description": "Disputa aberta", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentResponse" } } } },
+            "400": { "description": "Transição inválida" },
+            "404": { "description": "Não encontrado" }
+          }
+        }
+      },
+      "/demo/payments/{id}/resolve": {
+        "post": {
+          "tags": ["Pagamento Protegido"],
+          "summary": "Resolver disputa",
+          "description": "O operador decide o desfecho da disputa: libertar o pagamento a quem recebe ou reembolsar quem paga.",
+          "operationId": "resolveDispute",
+          "parameters": [
+            { "name": "id", "in": "path", "required": true, "schema": { "type": "string" }, "example": "pay_000001" }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ResolveRequest" }
+              }
+            }
+          },
+          "responses": {
+            "200": { "description": "Disputa resolvida", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PaymentResponse" } } } },
+            "400": { "description": "Transição inválida" },
+            "404": { "description": "Não encontrado" }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "CreatePaymentRequest": {
+          "type": "object",
+          "required": ["amount", "buyer_phone", "seller_phone", "description"],
+          "properties": {
+            "amount": { "type": "number", "description": "Montante em AOA (Kwanza angolano)", "example": 150000 },
+            "buyer_phone": { "type": "string", "description": "Contacto de quem paga", "example": "+244 923 456 789" },
+            "seller_phone": { "type": "string", "description": "Contacto de quem recebe", "example": "+244 912 345 678" },
+            "description": { "type": "string", "description": "Descrição do produto ou serviço", "example": "Arrendamento T2 Camama — renda de Junho" },
+            "inspectionWindowHours": { "type": "integer", "description": "Prazo de confirmação em horas (padrão: 48)", "example": 48 }
+          }
+        },
+        "DisputeRequest": {
+          "type": "object",
+          "required": ["reason"],
+          "properties": {
+            "reason": { "type": "string", "description": "Motivo da disputa", "example": "O apartamento não corresponde às fotografias do anúncio." }
+          }
+        },
+        "ResolveRequest": {
+          "type": "object",
+          "required": ["action"],
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": ["release", "refund"],
+              "description": "Decisão: 'release' liberta o pagamento a quem recebe; 'refund' reembolsa quem paga."
+            }
+          }
+        },
+        "PaymentResponse": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "example": "pay_000001" },
+            "amount": { "type": "number", "example": 150000 },
+            "buyer_phone": { "type": "string", "description": "Contacto de quem paga", "example": "+244 923 456 789" },
+            "seller_phone": { "type": "string", "description": "Contacto de quem recebe", "example": "+244 912 345 678" },
+            "description": { "type": "string", "example": "Arrendamento T2 Camama — renda de Junho" },
+            "inspectionWindowHours": { "type": "integer", "example": 48 },
+            "status": {
+              "type": "string",
+              "enum": ["CREATED", "FUNDS_PROTECTED", "DELIVERED", "WAITING_CONFIRMATION", "COMPLETED", "REFUNDED", "DISPUTE"]
+            },
+            "createdAt": { "type": "string", "format": "date-time" },
+            "deliveredAt": { "type": "string", "format": "date-time", "description": "Momento em que o cumprimento foi registado" },
+            "inspectionRemainingSeconds": { "type": "integer", "nullable": true, "description": "Segundos restantes na janela de confirmação" }
+          }
+        }
+      }
+    }
+  }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1"></script>
+  <script>
+    const spec = JSON.parse(document.getElementById('api-reference').textContent);
+    Scalar.ApiReference(document.body, { spec: { content: spec } });
+  </script>
+</body>
+</html>

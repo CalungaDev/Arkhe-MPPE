@@ -19,6 +19,7 @@ import { isIpInAllowlist, normalizeIpAddress } from '../../../common/utils/ip-ad
 import { AuditService } from '../../audit/audit.service';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { ApiKeyService } from '../services/api-key.service';
+import { PartnerWebhookSecretCryptoService } from '../../../common/secrets/partner-webhook-secret-crypto.service';
 
 type PartnerAuthenticatedRequest = Request & {
   partner?: CurrentPartner;
@@ -38,6 +39,7 @@ export class PartnerAuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly auditService: AuditService,
     private readonly configService: ConfigService,
+    private readonly partnerWebhookSecretCryptoService: PartnerWebhookSecretCryptoService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -81,6 +83,7 @@ export class PartnerAuthGuard implements CanActivate {
         name: true,
         status: true,
         allowedIps: true,
+        signingSecret: true,
       },
     });
 
@@ -191,7 +194,7 @@ export class PartnerAuthGuard implements CanActivate {
     if (partnerApiKey.requestSignatureRequired) {
       const signatureValidation = await this.validatePartnerRequestSignature({
         partnerId: partner.id,
-        apiKey,
+        signingSecret: partner.signingSecret,
         request,
       });
 
@@ -423,7 +426,7 @@ export class PartnerAuthGuard implements CanActivate {
 
   private async validatePartnerRequestSignature(input: {
     partnerId: string;
-    apiKey: string;
+    signingSecret: string | null;
     request: PartnerAuthenticatedRequest;
   }): Promise<SignatureValidationResult> {
     const timestampHeader = this.getHeaderFromCandidates(input.request, ['x-timestamp', 'x-arkhe-timestamp']);
@@ -481,8 +484,17 @@ export class PartnerAuthGuard implements CanActivate {
       };
     }
 
+    if (!input.signingSecret) {
+      return {
+        isValid: false,
+        reason: 'Falha de assinatura: signingSecret nao configurado para este parceiro.',
+      };
+    }
+
+    const hmacSecret = await this.partnerWebhookSecretCryptoService.decrypt(input.signingSecret);
+
     const signatureMatch = this.verifyPartnerRequestSignature({
-      apiKey: input.apiKey,
+      hmacSecret,
       method: input.request.method,
       path: this.resolveCanonicalPath(input.request),
       timestamp,
@@ -516,7 +528,7 @@ export class PartnerAuthGuard implements CanActivate {
   }
 
   private verifyPartnerRequestSignature(input: {
-    apiKey: string;
+    hmacSecret: string;
     method: string;
     path: string;
     timestamp: string;
@@ -543,7 +555,7 @@ export class PartnerAuthGuard implements CanActivate {
       rawBodyHash,
     ].join('\n');
 
-    const expectedSignatureHex = createHmac('sha256', input.apiKey).update(signedPayload).digest('hex');
+    const expectedSignatureHex = createHmac('sha256', input.hmacSecret).update(signedPayload).digest('hex');
 
     const receivedBuffer = Buffer.from(providedSignatureHex.toLowerCase(), 'hex');
     const expectedBuffer = Buffer.from(expectedSignatureHex, 'hex');
@@ -709,7 +721,8 @@ export class PartnerAuthGuard implements CanActivate {
   }
 
   private getPartnerAuthFailureAlertThreshold(): number {
-    const configured = Number(this.configService.get<string>('PARTNER_AUTH_FAILURE_ALERT_THRESHOLD') ?? '20');
+    // Unificado com PARTNER_SIGNATURE_FAILURE_ALERT_THRESHOLD (default 20 para pre-auth)
+    const configured = Number(this.configService.get<string>('PARTNER_SIGNATURE_FAILURE_ALERT_THRESHOLD') ?? '20');
     if (!Number.isFinite(configured) || configured <= 0) {
       return 20;
     }
@@ -717,7 +730,7 @@ export class PartnerAuthGuard implements CanActivate {
   }
 
   private getPartnerAuthFailureWindowSeconds(): number {
-    const configured = Number(this.configService.get<string>('PARTNER_AUTH_FAILURE_ALERT_WINDOW_SECONDS') ?? '300');
+    const configured = Number(this.configService.get<string>('PARTNER_SIGNATURE_FAILURE_ALERT_WINDOW_SECONDS') ?? '300');
     if (!Number.isFinite(configured) || configured <= 0) {
       return 300;
     }

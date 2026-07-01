@@ -3,6 +3,8 @@ import { WorkerHeartbeatService } from '../../../common/observability/worker-hea
 import { InboxService } from './inbox.service';
 import { InboxRetryWorker } from './inbox-retry.worker';
 
+const mockGracefulShutdownService = { register: jest.fn(), isShuttingDown: false, shutdownAll: jest.fn() } as any;
+
 describe('InboxRetryWorker', () => {
   it('deve processar retries e registrar heartbeat', async () => {
     const inboxService = {
@@ -19,7 +21,7 @@ describe('InboxRetryWorker', () => {
     } as unknown as ConfigService;
 
     const heartbeat = new WorkerHeartbeatService();
-    const worker = new InboxRetryWorker(inboxService, configService, heartbeat);
+    const worker = new InboxRetryWorker(inboxService, configService, heartbeat, mockGracefulShutdownService);
 
     await worker.handleTick();
     await worker.handleTick();

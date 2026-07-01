@@ -1,4 +1,4 @@
-import { Body, Controller, Headers, Param, ParseUUIDPipe, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Request } from 'express';
 import { AdminRoles } from '../../../common/decorators/admin-roles.decorator';
@@ -8,6 +8,7 @@ import { ResolveDisputeUseCase } from '../application/use-cases/resolve-dispute.
 import { ResetDeliveryOtpLockDto } from './dto/reset-delivery-otp-lock.dto';
 import { ResolveDisputeDto } from './dto/resolve-dispute.dto';
 import { toPaymentInstructionResponse } from './presenters/payment-instruction.presenter';
+import { LedgerVerificationService } from '../../ledger/application/ledger-verification.service';
 
 type AdminRequest = Request & { admin?: { username: string } };
 
@@ -19,6 +20,7 @@ export class EscrowAdminController {
   constructor(
     private readonly resolveDisputeUseCase: ResolveDisputeUseCase,
     private readonly resetDeliveryOtpLockUseCase: ResetDeliveryOtpLockUseCase,
+    private readonly ledgerVerificationService: LedgerVerificationService,
   ) {}
 
   @Post(':id/resolve-dispute')
@@ -77,6 +79,46 @@ export class EscrowAdminController {
       status: escrow.status,
       metadata: escrow.metadata ?? {},
     };
+  }
+
+  @Post('verify-ledger-chain')
+  @AdminRoles('SUPER_ADMIN', 'PARTNER_ADMIN')
+  @ApiOperation({
+    summary: 'Verify the hash chain integrity of ledger entries.',
+    description:
+      'Verifies the SHA-256 hash chain for a specific escrow (query param transactionId) or scans the N most recent transactions with ledger entries.',
+  })
+  async verifyLedgerChain(
+    @Query('transactionId') transactionId?: string,
+    @Query('limit') limitRaw?: string,
+  ) {
+    const limit = limitRaw ? Math.min(Math.max(parseInt(limitRaw, 10) || 100, 1), 500) : 100;
+
+    if (transactionId) {
+      return this.ledgerVerificationService.verifyTransaction(transactionId);
+    }
+
+    return this.ledgerVerificationService.verifyRecentTransactions(limit);
+  }
+
+  @Get('verify-ledger-chain')
+  @AdminRoles('SUPER_ADMIN', 'PARTNER_ADMIN')
+  @ApiOperation({
+    summary: 'Verify the hash chain integrity of ledger entries.',
+    description:
+      'Same as POST verify-ledger-chain. Supports GET for simpler tooling integration.',
+  })
+  async verifyLedgerChainGet(
+    @Query('transactionId') transactionId?: string,
+    @Query('limit') limitRaw?: string,
+  ) {
+    const limit = limitRaw ? Math.min(Math.max(parseInt(limitRaw, 10) || 100, 1), 500) : 100;
+
+    if (transactionId) {
+      return this.ledgerVerificationService.verifyTransaction(transactionId);
+    }
+
+    return this.ledgerVerificationService.verifyRecentTransactions(limit);
   }
 
   private getSingleHeader(value: string | string[] | undefined): string | undefined {

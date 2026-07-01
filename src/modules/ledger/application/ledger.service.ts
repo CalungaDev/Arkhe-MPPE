@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { createHash } from 'crypto';
 import { EscrowStatus, LedgerAccountType, LedgerDirection, Prisma } from '@prisma/client';
+import { DomainError } from '../../../common/errors/domain-error';
 import { LedgerRepository } from '../infrastructure/ledger.repository';
 
 type StatusTransitionLedgerInput = {
@@ -71,6 +73,10 @@ export class LedgerService {
       return;
     }
 
+    const now = new Date();
+    const latest = await this.ledgerRepository.findLatestByTransaction(tx, input.transactionId);
+    let previousHash: string | null = latest?.ledgerHash ?? null;
+
     const entries: Prisma.LedgerEntryCreateManyInput[] = [
       {
         partnerId: input.partnerId,
@@ -80,6 +86,8 @@ export class LedgerService {
         amountMinor: input.amountMinor,
         currency: input.currency,
         reference: input.reference,
+        createdAt: now,
+        ledgerHash: null as unknown as string, // placeholder, sera sobrescrito abaixo
       },
       {
         partnerId: input.partnerId,
@@ -89,10 +97,30 @@ export class LedgerService {
         amountMinor: input.amountMinor,
         currency: input.currency,
         reference: input.reference,
+        createdAt: now,
+        ledgerHash: null as unknown as string, // placeholder, sera sobrescrito abaixo
       },
     ];
 
     this.assertBalancedEntries(entries);
+
+    // Encadeia hash chain: cada entrada recebe ledgerHash = sha256(dados + hash anterior)
+    for (const entry of entries) {
+      const computedHash = this.calculateLedgerHash({
+        partnerId: entry.partnerId,
+        transactionId: entry.transactionId,
+        direction: entry.direction,
+        accountType: entry.accountType,
+        amountMinor: entry.amountMinor.toString(),
+        currency: entry.currency,
+        reference: entry.reference,
+        createdAt: (entry.createdAt as Date).toISOString(),
+        previousHash,
+      });
+      entry.ledgerHash = computedHash;
+      previousHash = computedHash;
+    }
+
     await this.ledgerRepository.createMany(tx, entries);
   }
 
@@ -155,5 +183,86 @@ export class LedgerService {
     if (signedTotal !== 0n) {
       throw new Error('Lancamento de ledger invalido: partida dobrada desbalanceada.');
     }
+  }
+
+  // --- Hash chain ---
+
+  async validateLedgerChainIntegrity(
+    tx: Prisma.TransactionClient,
+    transactionId: string,
+  ): Promise<{ isValid: true; totalEntries: number }> {
+    const entries = await tx.ledgerEntry.findMany({
+      where: { transactionId },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
+
+    let expectedPreviousHash: string | null = null;
+
+    for (const entry of entries) {
+      const calculatedHash = this.calculateLedgerHash({
+        partnerId: entry.partnerId,
+        transactionId: entry.transactionId,
+        direction: entry.direction,
+        accountType: entry.accountType,
+        amountMinor: entry.amountMinor.toString(),
+        currency: entry.currency,
+        reference: entry.reference,
+        createdAt: entry.createdAt.toISOString(),
+        previousHash: expectedPreviousHash,
+      });
+
+      if ((entry.ledgerHash ?? null) !== calculatedHash) {
+        throw new DomainError(
+          'LEDGER_CHAIN_INTEGRITY_FAILED',
+          'Falha na integridade da cadeia de hash do ledger.',
+          { transactionId, corruptedEntryId: entry.id },
+        );
+      }
+
+      expectedPreviousHash = entry.ledgerHash;
+    }
+
+    return { isValid: true, totalEntries: entries.length };
+  }
+
+  private calculateLedgerHash(input: {
+    partnerId: string;
+    transactionId: string;
+    direction: string;
+    accountType: string;
+    amountMinor: string;
+    currency: string;
+    reference: string;
+    createdAt: string;
+    previousHash: string | null;
+  }): string {
+    const canonicalPayload = this.stableStringify(input);
+    return createHash('sha256').update(canonicalPayload).digest('hex');
+  }
+
+  private stableStringify(value: unknown): string {
+    return JSON.stringify(this.normalizeValue(value));
+  }
+
+  private normalizeValue(value: unknown): unknown {
+    if (value === null || value === undefined) {
+      return value ?? null;
+    }
+
+    if (Array.isArray(value)) {
+      return value.map((item) => this.normalizeValue(item));
+    }
+
+    if (typeof value === 'object') {
+      const objectValue = value as Record<string, unknown>;
+      const keys = Object.keys(objectValue).sort();
+      const normalized: Record<string, unknown> = {};
+      for (const key of keys) {
+        normalized[key] = this.normalizeValue(objectValue[key]);
+      }
+      return normalized;
+    }
+
+    return value;
   }
 }

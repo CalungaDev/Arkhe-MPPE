@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AuditAction, EscrowStatus, InboxEventStatus, OutboxEventStatus, PaymentInstructionStatus, Prisma, ReconciliationSeverity } from '@prisma/client';
 import { buildStructuredLog } from '../../../common/observability/observability-log.util';
+import { WorkerHeartbeatService } from '../../../common/observability/worker-heartbeat.service';
+import { HttpErrorCounterService } from '../../../common/observability/http-error-counter.service';
 import { PrismaService } from '../../../prisma/prisma.service';
 import { readOperationsMonitoringConfig } from './operations-monitoring.config';
 import { InspectionWindowQueryDto } from '../interfaces/dto/inspection-window-query.dto';
@@ -24,6 +26,8 @@ export class OperationsMonitoringService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
+    private readonly workerHeartbeatService: WorkerHeartbeatService,
+    private readonly httpErrorCounterService: HttpErrorCounterService,
   ) {}
 
   async getDashboard() {
@@ -322,6 +326,7 @@ export class OperationsMonitoringService {
     const dashboard = await this.getDashboard();
     const config = readOperationsMonitoringConfig(this.configService);
     const alerts: OpsAlert[] = [];
+    const now = Date.now();
 
     this.pushAlertIfExceeded(alerts, {
       code: 'OUTBOX_BACKLOG_HIGH',
@@ -394,6 +399,62 @@ export class OperationsMonitoringService {
       threshold: this.getPositiveIntConfig('OPS_ALERT_PHYSICAL_OTP_LOCKED_THRESHOLD', 1),
       message: 'Existem escrows PHYSICAL_OTP com OTP bloqueado a requerer intervencao.',
     });
+
+    // ── Worker heartbeat stale check ────────────────────────────────
+    const essentialWorkers = [
+      { name: 'outbox', envKey: 'OUTBOX_WORKER_ENABLED' },
+      { name: 'inbox-retry', envKey: 'INBOX_RETRY_WORKER_ENABLED' },
+      { name: 'webhook-dispatcher', envKey: 'WEBHOOK_DISPATCHER_WORKER_ENABLED' },
+      { name: 'escrow-inspection-window', envKey: 'ESCROW_INSPECTION_WORKER_ENABLED' },
+      { name: 'deposit-expiration', envKey: 'DEPOSIT_EXPIRATION_WORKER_ENABLED' },
+    ];
+
+    for (const workerDef of essentialWorkers) {
+      const enabled = this.isWorkerEnabled(workerDef.envKey);
+      if (!enabled) {
+        continue;
+      }
+
+      const state = this.workerHeartbeatService.getState(workerDef.name);
+      if (!state || state.lastHeartbeatAtMs === null) {
+        alerts.push({
+          code: `WORKER_HEARTBEAT_MISSING_${workerDef.name.toUpperCase().replace(/-/g, '_')}`,
+          level: 'CRITICAL',
+          message: `Worker ${workerDef.name} nunca reportou heartbeat. Pode nao estar em execucao.`,
+          value: 1,
+          threshold: 0,
+        });
+        continue;
+      }
+
+      const elapsedMs = now - state.lastHeartbeatAtMs;
+      if (elapsedMs > config.workerHeartbeatTimeoutMs) {
+        alerts.push({
+          code: `WORKER_HEARTBEAT_STALE_${workerDef.name.toUpperCase().replace(/-/g, '_')}`,
+          level: 'CRITICAL',
+          message: `Worker ${workerDef.name} sem heartbeat ha ${Math.floor(elapsedMs / 1000)}s. Limite: ${Math.floor(config.workerHeartbeatTimeoutMs / 1000)}s.`,
+          value: Math.floor(elapsedMs / 1000),
+          threshold: Math.floor(config.workerHeartbeatTimeoutMs / 1000),
+        });
+      }
+    }
+
+        // ── HTTP 5xx error spike check ──────────────────────────────────
+    const http5xx = this.httpErrorCounterService.getRecentCount(
+      config.http5xxWindowSeconds * 1000,
+      config.http5xxThreshold,
+    );
+
+    if (http5xx.count >= config.http5xxThreshold) {
+      alerts.push({
+        code: 'HTTP_5XX_SPIKE',
+        level: 'HIGH',
+        message: `Erros 5xx acima do limite: ${http5xx.count} em ${config.http5xxWindowSeconds}s. Request IDs recentes: ${http5xx.recentRequestIds.join(", ") || "N/A"}.`,
+        value: http5xx.count,
+        threshold: config.http5xxThreshold,
+      });
+    }
+
 
     return alerts;
   }
@@ -648,5 +709,10 @@ export class OperationsMonitoringService {
     return new Promise((resolve) => {
       setTimeout(resolve, delayMs);
     });
+  }
+
+  private isWorkerEnabled(envKey: string): boolean {
+    const raw = (this.configService.get<string>(envKey) ?? 'false').trim().toLowerCase();
+    return raw === 'true';
   }
 }

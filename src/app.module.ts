@@ -20,6 +20,7 @@ import { ObservabilityCoreModule } from './common/observability/observability-co
 
 import { SecretsModule } from './common/secrets/secrets.module';
 import { ProductionSafetyModule } from './common/safety/production-safety.module';
+import { GracefulShutdownModule } from './common/graceful-shutdown/graceful-shutdown.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { ProductionSafetyModule } from './common/safety/production-safety.module
     PrismaModule,
     SecretsModule,
     ObservabilityCoreModule,
+    GracefulShutdownModule,
 
     /**
      * Must be loaded early so unsafe production configuration fails at startup
@@ -76,6 +78,19 @@ import { ProductionSafetyModule } from './common/safety/production-safety.module
      */
     ProductionSafetyModule,
 
+    /**
+     * ── Admin controllers adormecidos (Sprint 2) ──
+     *
+     * Os seguintes controllers estao comentados dentro dos seus modulos:
+     *   EscrowModule:        EscrowPolicyController (EscrowAdminController ativo: resolve-dispute, reset-otp-lock, verify-ledger-chain)
+     *   WebhooksModule:      OutboxAdminController, InboxAdminController, SandboxPspAdminController
+     *   ReconciliationModule: ReconciliationAdminController
+     *   AuditExportModule:   AuditExportAdminController
+     *   OperationsModule:    OperationsAdminController (exceto metricas/health via Observability)
+     *
+     * Workers, servicos e providers dos modulos continuam ativos.
+     * Reativar cada controller quando o admin dashboard estiver disponivel.
+     */
     AuthModule,
     PartnersModule,
     EscrowModule,

@@ -1,0 +1,337 @@
+{
+  "payments": [
+    {
+      "id": "ESC-000001",
+      "amount": 25,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-12T02:35:21.856Z",
+      "buyerReference": "921323290",
+      "sellerReference": "937680813"
+    },
+    {
+      "id": "ESC-000002",
+      "amount": 450000,
+      "description": "Aluguel Casa no Camama T2",
+      "inspectionWindowHours": 72,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-12T02:57:39.794Z",
+      "deliveredAt": "2026-06-12T02:57:52.802Z",
+      "buyerReference": "921323290",
+      "sellerReference": "921323290"
+    },
+    {
+      "id": "ESC-000003",
+      "amount": 350000,
+      "description": "iPhone 13 Pro 256GB",
+      "inspectionWindowHours": 24,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-12T03:00:14.730Z",
+      "deliveredAt": "2026-06-12T03:00:38.849Z",
+      "buyerReference": "921323290",
+      "sellerReference": "937680813"
+    },
+    {
+      "id": "ESC-000004",
+      "amount": 250000,
+      "description": "T2 Camama",
+      "inspectionWindowHours": 48,
+      "status": "REFUNDED",
+      "createdAt": "2026-06-12T03:01:28.839Z",
+      "deliveredAt": "2026-06-12T03:02:13.940Z",
+      "buyerReference": "921323290",
+      "sellerReference": "937680813"
+    },
+    {
+      "id": "ESC-000005",
+      "amount": 3000,
+      "description": "iPhones 13 Usado",
+      "inspectionWindowHours": 48,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-12T03:06:24.671Z",
+      "deliveredAt": "2026-06-12T03:07:18.625Z",
+      "buyerReference": "947122166",
+      "sellerReference": "921323290"
+    },
+    {
+      "id": "ESC-000006",
+      "amount": 450000,
+      "description": "iPhone 12 128GB cor azul, face id off, true tone on",
+      "inspectionWindowHours": 48,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-12T03:17:34.681Z",
+      "deliveredAt": "2026-06-12T03:17:55.969Z",
+      "buyerReference": "921323290",
+      "sellerReference": "937680813"
+    },
+    {
+      "id": "ESC-000007",
+      "amount": 20000,
+      "description": "iphone 13",
+      "inspectionWindowHours": 48,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-14T12:20:09.513Z",
+      "deliveredAt": "2026-06-14T12:20:41.149Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000008",
+      "amount": 12000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "REFUNDED",
+      "createdAt": "2026-06-14T12:23:18.982Z",
+      "deliveredAt": "2026-06-14T12:23:23.499Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000009",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T14:26:22.541Z",
+      "deliveredAt": "2026-06-14T14:26:31.237Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000010",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "REFUNDED",
+      "createdAt": "2026-06-14T14:43:14.683Z",
+      "deliveredAt": "2026-06-14T14:43:45.784Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000011",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "PENDING_DEPOSIT",
+      "createdAt": "2026-06-14T14:50:12.713Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000012",
+      "amount": 3500000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 48,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-14T15:15:37.165Z",
+      "deliveredAt": "2026-06-14T15:17:32.970Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000013",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 72,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T15:19:34.516Z",
+      "deliveredAt": "2026-06-14T15:19:37.494Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000014",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "PENDING_DEPOSIT",
+      "createdAt": "2026-06-14T15:59:06.411Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000015",
+      "amount": 300000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 72,
+      "status": "PENDING_DEPOSIT",
+      "createdAt": "2026-06-14T16:00:20.573Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000016",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "PENDING_DEPOSIT",
+      "createdAt": "2026-06-14T17:25:51.036Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000017",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-14T17:29:56.729Z",
+      "deliveredAt": "2026-06-14T17:30:21.856Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000018",
+      "amount": 12000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T17:37:23.259Z",
+      "deliveredAt": "2026-06-14T17:37:29.191Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000019",
+      "amount": 15000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 48,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T17:50:44.286Z",
+      "deliveredAt": "2026-06-14T17:52:13.242Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000020",
+      "amount": 300000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 48,
+      "status": "INSPECTION_WINDOW",
+      "createdAt": "2026-06-14T17:59:50.916Z",
+      "deliveredAt": "2026-06-14T18:00:58.223Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000021",
+      "amount": 150000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 48,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T18:06:24.416Z",
+      "deliveredAt": "2026-06-14T18:07:08.363Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000022",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "REFUNDED",
+      "createdAt": "2026-06-14T18:20:24.510Z",
+      "deliveredAt": "2026-06-14T18:21:26.800Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000023",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "PENDING_DEPOSIT",
+      "createdAt": "2026-06-14T18:26:37.296Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000024",
+      "amount": 150000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T18:36:21.505Z",
+      "deliveredAt": "2026-06-14T18:37:30.707Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000025",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-14T19:11:56.676Z",
+      "deliveredAt": "2026-06-14T19:12:19.671Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000026",
+      "amount": 300000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 72,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-14T19:14:29.064Z",
+      "deliveredAt": "2026-06-14T19:15:12.527Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000027",
+      "amount": 300000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 48,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T19:23:31.199Z",
+      "deliveredAt": "2026-06-14T19:23:51.453Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000028",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T19:50:59.088Z",
+      "deliveredAt": "2026-06-14T19:51:29.721Z",
+      "buyerReference": "921323290",
+      "sellerReference": "947122166"
+    },
+    {
+      "id": "ESC-000029",
+      "amount": 300000,
+      "description": "Arrendamento T2 no camama",
+      "inspectionWindowHours": 48,
+      "status": "DELIVERED",
+      "createdAt": "2026-06-14T19:56:36.684Z",
+      "deliveredAt": "2026-06-14T19:57:01.126Z",
+      "buyerReference": "+244921323290",
+      "sellerReference": "+244947122166"
+    },
+    {
+      "id": "ESC-000030",
+      "amount": 150000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 48,
+      "status": "COMPLETED",
+      "createdAt": "2026-06-27T03:30:16.754Z",
+      "deliveredAt": "2026-06-27T03:30:38.777Z",
+      "buyerReference": "+244921323290",
+      "sellerReference": "+244947122166"
+    },
+    {
+      "id": "ESC-000031",
+      "amount": 300000,
+      "description": "iPhone 14 Pro Max, 128GB, Azul, Face ID on,",
+      "inspectionWindowHours": 48,
+      "status": "PENDING_DEPOSIT",
+      "createdAt": "2026-06-27T03:51:53.494Z",
+      "buyerReference": "+244921323290",
+      "sellerReference": "+244947122166"
+    }
+  ],
+  "nextId": 32
+}

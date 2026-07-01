@@ -3,6 +3,8 @@ import { WorkerHeartbeatService } from '../../../common/observability/worker-hea
 import { ReconciliationService } from './reconciliation.service';
 import { ReconciliationWorker } from './reconciliation.worker';
 
+const mockGracefulShutdownService = { register: jest.fn(), isShuttingDown: false, shutdownAll: jest.fn() } as any;
+
 describe('ReconciliationWorker', () => {
   it('deve reconciliar UNKNOWN e registrar heartbeat', async () => {
     const reconciliationService = {
@@ -17,7 +19,7 @@ describe('ReconciliationWorker', () => {
     } as unknown as ConfigService;
 
     const heartbeat = new WorkerHeartbeatService();
-    const worker = new ReconciliationWorker(reconciliationService, configService, heartbeat);
+    const worker = new ReconciliationWorker(reconciliationService, configService, heartbeat, mockGracefulShutdownService);
 
     await worker.handleTick();
 

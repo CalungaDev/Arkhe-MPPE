@@ -3,6 +3,8 @@ import { WorkerHeartbeatService } from '../../../common/observability/worker-hea
 import { OutboxService } from './outbox.service';
 import { WebhookDispatcherWorker } from './webhook-dispatcher.worker';
 
+const mockGracefulShutdownService = { register: jest.fn(), isShuttingDown: false, shutdownAll: jest.fn() } as any;
+
 describe('WebhookDispatcherWorker', () => {
   it('deve despachar webhooks e registrar heartbeat', async () => {
     const outboxService = {
@@ -19,7 +21,7 @@ describe('WebhookDispatcherWorker', () => {
     } as unknown as ConfigService;
 
     const heartbeat = new WorkerHeartbeatService();
-    const worker = new WebhookDispatcherWorker(outboxService, configService, heartbeat);
+    const worker = new WebhookDispatcherWorker(outboxService, configService, heartbeat, mockGracefulShutdownService);
 
     await worker.handleTick();
 

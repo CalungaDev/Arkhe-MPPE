@@ -8,6 +8,7 @@ describe('ProductionSafetyService', () => {
       providers?: string[];
       partnerDefaults?: string[];
       activePartnerAllowlists?: string[][];
+      signingSecrets?: Array<string | null>;
       activeApiKeys?: Array<{ partnerId: string; requestSignatureRequired: boolean }>;
       registeredProviders?: string[];
     },
@@ -35,6 +36,7 @@ describe('ProductionSafetyService', () => {
     const activeProviders = options?.providers ?? [];
     const partnerDefaults = options?.partnerDefaults ?? [];
     const activePartnerAllowlists = options?.activePartnerAllowlists ?? [['127.0.0.1']];
+    const signingSecrets = options?.signingSecrets ?? ['encrypted-signing-secret'];
     const activeApiKeys = options?.activeApiKeys ?? [
       {
         partnerId: 'partner-1',
@@ -60,10 +62,11 @@ describe('ProductionSafetyService', () => {
       },
       partner: {
         findMany: jest.fn(async () => {
-          const total = Math.max(activePartnerAllowlists.length, partnerDefaults.length, 1);
+          const total = Math.max(activePartnerAllowlists.length, partnerDefaults.length, signingSecrets.length, 1);
           return Array.from({ length: total }, (_value, index) => ({
             id: `partner-${index + 1}`,
             allowedIps: activePartnerAllowlists[index] ?? ['127.0.0.1'],
+            signingSecret: signingSecrets[index] ?? signingSecrets[signingSecrets.length - 1] ?? null,
             defaultProviderCode: partnerDefaults[index] ?? null,
             status: 'ACTIVE',
           }));
@@ -216,6 +219,27 @@ describe('ProductionSafetyService', () => {
     );
 
     await expect(service.onModuleInit()).rejects.toThrow('sem allowlist de IP');
+  });
+
+  it('deve falhar quando parceiro ativo nao possui signingSecret em producao', async () => {
+    const service = createService(
+      {
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgresql://db.internal/arkhe',
+        REDIS_URL: 'redis://redis.internal:6379',
+        ARKHE_API_KEY_PEPPER_SECRET_NAME: 'prod/arkhe/api-key-pepper',
+        ARKHE_ADMIN_TOKEN_SECRET_NAME: 'prod/arkhe/admin/token',
+        PARTNER_WEBHOOK_SECRET_ENCRYPTION_KEY_SECRET_NAME: 'prod/arkhe/partner-webhook-encryption',
+        AUDIT_EXPORT_STORAGE: 'worm-local',
+        AUDIT_SIGNING_PROVIDER: 'kms',
+        AUDIT_EXPORT_AUTO_ENABLED: 'true',
+      },
+      {
+        signingSecrets: [null],
+      },
+    );
+
+    await expect(service.onModuleInit()).rejects.toThrow('sem signingSecret');
   });
 
   it('deve falhar quando allowlist interna de IP ausente em producao', async () => {

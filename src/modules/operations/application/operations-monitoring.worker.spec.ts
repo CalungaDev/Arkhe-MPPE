@@ -3,6 +3,8 @@ import { WorkerHeartbeatService } from '../../../common/observability/worker-hea
 import { OperationsMonitoringService } from './operations-monitoring.service';
 import { OperationsMonitoringWorker } from './operations-monitoring.worker';
 
+const mockGracefulShutdownService = { register: jest.fn(), isShuttingDown: false, shutdownAll: jest.fn() } as any;
+
 describe('OperationsMonitoringWorker', () => {
   it('deve executar o ciclo de alertas', async () => {
     const operationsMonitoringService = {
@@ -17,7 +19,7 @@ describe('OperationsMonitoringWorker', () => {
     } as unknown as ConfigService;
 
     const heartbeat = new WorkerHeartbeatService();
-    const worker = new OperationsMonitoringWorker(operationsMonitoringService, configService, heartbeat);
+    const worker = new OperationsMonitoringWorker(operationsMonitoringService, configService, heartbeat, mockGracefulShutdownService);
 
     await worker.handleTick();
 

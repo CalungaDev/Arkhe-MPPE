@@ -1,2 +1,0 @@
--- RenameIndex
-ALTER INDEX "payment_instructions_partner_id_transaction_id_status_created_a" RENAME TO "payment_instructions_partner_id_transaction_id_status_creat_idx";

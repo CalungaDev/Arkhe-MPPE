@@ -7,6 +7,7 @@ import { AdminSessionService } from './services/admin-session.service';
 import { PartnerAuthGuard } from './guards/partner-auth.guard';
 import { PartnerPreAuthThrottlerGuard } from './guards/partner-preauth-throttler.guard';
 import { PartnerThrottlerGuard } from './guards/partner-throttler.guard';
+import { AdminLoginThrottlerGuard } from './guards/admin-login-throttler.guard';
 
 @Module({
   imports: [AuditModule],
@@ -18,6 +19,7 @@ import { PartnerThrottlerGuard } from './guards/partner-throttler.guard';
     PartnerAuthGuard,
     PartnerPreAuthThrottlerGuard,
     PartnerThrottlerGuard,
+    AdminLoginThrottlerGuard,
   ],
   exports: [
     ApiKeyService,
@@ -26,6 +28,7 @@ import { PartnerThrottlerGuard } from './guards/partner-throttler.guard';
     PartnerAuthGuard,
     PartnerPreAuthThrottlerGuard,
     PartnerThrottlerGuard,
+    AdminLoginThrottlerGuard,
   ],
 })
 export class AuthModule {}

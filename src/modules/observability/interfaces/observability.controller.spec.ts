@@ -53,8 +53,8 @@ describe('ObservabilityController', () => {
                 },
                 workers: {
                   status: 'up',
-                  requiredHealthy: 7,
-                  requiredTotal: 7,
+                  requiredHealthy: 8,
+                  requiredTotal: 8,
                   details: [],
                 },
                 backlog: {

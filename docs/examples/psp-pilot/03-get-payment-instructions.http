@@ -1,4 +1,0 @@
-GET /api/v1/escrows/5261c1db-14cc-46cd-b13c-48f4c261dc63/payment-instructions
-x-partner-id: 8d10b927-5aed-4695-8c98-db76efe17f9c
-x-api-key: {{apiKey}}
-

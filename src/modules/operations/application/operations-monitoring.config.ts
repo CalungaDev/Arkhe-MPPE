@@ -9,6 +9,9 @@ const OPS_DEFAULTS = {
   authFailureThreshold: 20,
   authFailureWindowSeconds: 300,
   reminderSeconds: 1800,
+  workerHeartbeatTimeoutMs: 300000,
+  http5xxThreshold: 5,
+  http5xxWindowSeconds: 300,
 } as const;
 
 function getPositiveIntConfig(configService: ConfigService, key: string, fallback: number): number {
@@ -34,6 +37,9 @@ export type OperationsMonitoringConfig = {
   authFailureThreshold: number;
   authFailureWindowSeconds: number;
   reminderSeconds: number;
+  workerHeartbeatTimeoutMs: number;
+  http5xxThreshold: number;
+  http5xxWindowSeconds: number;
 };
 
 export function readOperationsMonitoringConfig(configService: ConfigService): OperationsMonitoringConfig {
@@ -70,5 +76,20 @@ export function readOperationsMonitoringConfig(configService: ConfigService): Op
       OPS_DEFAULTS.authFailureWindowSeconds,
     ),
     reminderSeconds: getPositiveIntConfig(configService, 'OPS_ALERT_REMINDER_SECONDS', OPS_DEFAULTS.reminderSeconds),
+    workerHeartbeatTimeoutMs: getPositiveIntConfig(
+      configService,
+      'OPS_ALERT_WORKER_HEARTBEAT_TIMEOUT_MS',
+      OPS_DEFAULTS.workerHeartbeatTimeoutMs,
+    ),
+    http5xxThreshold: getPositiveIntConfig(
+      configService,
+      'OPS_ALERT_HTTP_5XX_THRESHOLD',
+      OPS_DEFAULTS.http5xxThreshold,
+    ),
+    http5xxWindowSeconds: getPositiveIntConfig(
+      configService,
+      'OPS_ALERT_HTTP_5XX_WINDOW_SECONDS',
+      OPS_DEFAULTS.http5xxWindowSeconds,
+    ),
   };
 }

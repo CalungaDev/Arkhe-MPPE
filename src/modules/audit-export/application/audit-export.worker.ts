@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { GracefulShutdownService, GracefulShutdownWorker } from '../../../common/graceful-shutdown/graceful-shutdown.service';
 import { ConfigService } from '@nestjs/config';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { DomainError } from '../../../common/errors/domain-error';
@@ -7,16 +8,27 @@ import { WorkerHeartbeatService } from '../../../common/observability/worker-hea
 import { AuditExportService } from './audit-export.service';
 
 @Injectable()
-export class AuditExportWorker {
+export class AuditExportWorker implements GracefulShutdownWorker {
   private readonly logger = new Logger(AuditExportWorker.name);
-  private readonly workerName = 'audit-export';
+  readonly workerName = 'audit-export';
+  private currentRunPromise: Promise<void> | undefined;
   private isRunning = false;
 
   constructor(
     private readonly auditExportService: AuditExportService,
     private readonly configService: ConfigService,
     private readonly workerHeartbeatService: WorkerHeartbeatService,
-  ) {}
+    private readonly gracefulShutdownService: GracefulShutdownService,
+  ) {
+    this.gracefulShutdownService.register(this);
+  }
+
+  async shutdown(): Promise<void> {
+    this.isRunning = false;
+    if (this.currentRunPromise) {
+      await this.currentRunPromise;
+    }
+  }
 
   @Cron(CronExpression.EVERY_MINUTE)
   async handleTick(): Promise<void> {
@@ -24,13 +36,13 @@ export class AuditExportWorker {
       return;
     }
 
-    if (this.isRunning) {
+    if (this.isRunning || this.gracefulShutdownService.isShuttingDown) {
       this.logger.warn('AuditExportWorker ainda em execucao; ciclo ignorado.');
       return;
     }
 
     this.isRunning = true;
-
+    this.currentRunPromise = (async () => {
     try {
       const take = this.getPositiveIntConfig('AUDIT_EXPORT_AUTO_BATCH_TAKE', 1000, 5000);
       const maxBatchesPerCycle = this.getPositiveIntConfig('AUDIT_EXPORT_AUTO_MAX_BATCHES_PER_CYCLE', 3, 20);
@@ -58,7 +70,10 @@ export class AuditExportWorker {
       this.logger.error(`Falha no AuditExportWorker: ${reason}`);
     } finally {
       this.isRunning = false;
+      this.currentRunPromise = undefined;
     }
+    })();
+    await this.currentRunPromise;
   }
 
   private isAutoExportEnabled(): boolean {

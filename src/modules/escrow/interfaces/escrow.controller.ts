@@ -25,6 +25,7 @@ import { AuditActorType } from '@prisma/client';
 import { EscrowStatus } from '@prisma/client';
 import { PaymentInstructionResponseDto } from './dto/payment-instruction-response.dto';
 import { LedgerEntryResponseDto } from './dto/ledger-entry-response.dto';
+import { LedgerVerificationService } from '../../ledger/application/ledger-verification.service';
 
 @ApiTags('Escrows')
 @ApiSecurity('x-partner-id')
@@ -54,6 +55,7 @@ export class EscrowController {
     private readonly requestRefundUseCase: RequestRefundUseCase,
     private readonly transitionEscrowStatusUseCase: TransitionEscrowStatusUseCase,
     private readonly escrowRepository: EscrowRepository,
+    private readonly ledgerVerificationService: LedgerVerificationService,
   ) {}
 
   @Post()
@@ -148,8 +150,41 @@ export class EscrowController {
       amountMinor: entry.amountMinor.toString(),
       currency: entry.currency,
       reference: entry.reference,
+      ledgerHash: entry.ledgerHash,
       createdAt: entry.createdAt.toISOString(),
     }));
+  }
+
+  @Get(':id/ledger/verify')
+  @Scopes('escrows:read')
+  @ApiOperation({
+    summary: 'Verify the hash chain integrity of the ledger for an escrow.',
+    description:
+      'Computes the SHA-256 hash chain for all ledger entries of the escrow and confirms that each entry links correctly to its predecessor. Returns the verification result with chain length.',
+  })
+  @ApiHeader({ name: 'x-partner-id', required: true })
+  @ApiHeader({ name: 'x-api-key', required: true })
+  @ApiOkResponse({
+    schema: {
+      type: 'object',
+      properties: {
+        transactionId: { type: 'string' },
+        isValid: { type: 'boolean' },
+        totalEntries: { type: 'number' },
+      },
+    },
+  })
+  async verifyLedgerChain(
+    @CurrentPartnerContext() partner: CurrentPartner,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    // Authorization: ensure the transaction belongs to the authenticated partner
+    const escrow = await this.escrowRepository.findByIdForPartner(partner.id, id);
+    if (!escrow) {
+      throw new NotFoundException('Escrow not found for the authenticated partner.');
+    }
+
+    return this.ledgerVerificationService.verifyTransaction(id);
   }
 
   @Post(':id/request-release')

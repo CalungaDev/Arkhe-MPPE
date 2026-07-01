@@ -111,6 +111,7 @@ type LedgerRow = {
   amountMinor: bigint;
   currency: string;
   reference: string;
+  ledgerHash: string | null;
   createdAt: Date;
 };
 
@@ -499,6 +500,7 @@ describe('EscrowService Integration and Concurrency', () => {
             amountMinor: input.amountMinor,
             currency: input.currency,
             reference: entryInput.reference,
+            ledgerHash: null,
             createdAt: new Date(),
           });
         };

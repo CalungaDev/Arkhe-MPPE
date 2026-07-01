@@ -16,7 +16,8 @@
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "validate-demo-data": "node scripts/validate-demo-data.js"
   },
   "dependencies": {
     "@nest-lab/throttler-storage-redis": "^1.1.0",

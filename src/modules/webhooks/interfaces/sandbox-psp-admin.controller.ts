@@ -5,7 +5,7 @@ import { Request } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { AdminRoles } from '../../../common/decorators/admin-roles.decorator';
 import { AdminAuthGuard } from '../../auth/guards/admin-auth.guard';
-import { WebhooksService } from '../application/webhooks.service';
+import { WebhookReceiver } from '../application/webhook-receiver.service';
 import { SandboxInstructionActionDto } from './dto/sandbox-instruction-action.dto';
 
 @ApiTags('Financial Executor Sandbox')
@@ -14,7 +14,7 @@ import { SandboxInstructionActionDto } from './dto/sandbox-instruction-action.dt
 @Controller('admin/sandbox/psp/instructions')
 export class SandboxPspAdminController {
   constructor(
-    private readonly webhooksService: WebhooksService,
+    private readonly webhookReceiver: WebhookReceiver,
     private readonly configService: ConfigService,
   ) {}
 
@@ -72,7 +72,7 @@ export class SandboxPspAdminController {
     dto: SandboxInstructionActionDto,
     request: Request,
   ) {
-    return this.webhooksService.simulateSandboxInstructionWebhook({
+    return this.webhookReceiver.simulateSandboxInstructionWebhook({
       paymentInstructionId,
       instructionStatus,
       reason: dto.reason,

@@ -1,249 +1,454 @@
 # Arkhe Core
 
-Arkhe Core is a non-custodial escrow orchestration engine for PSPs, banks, gateways, regulated payment partners and digital platforms that want to launch protected payment experiences without building escrow lifecycle infrastructure from scratch.
+**Orquestração de Escrow Não-Custodial para Mercados Digitais**
 
-Arkhe does not act as a PSP, wallet, bank, custodian or payment processor. Financial execution, licensing, KYC/KYB, wallet/account management, financial authentication and settlement remain under the responsibility of the PSP, bank or regulated payment partner.
+--- 
 
-Arkhe provides the technical engine for protected payment flows: escrow state, payment instructions, lifecycle rules, release, refund, dispute, events, webhooks, logical ledger, audit trail and reconciliation.
+## Sobre o Produto
 
-## One engine, multiple implementation models
+### O Problema
 
-Arkhe Core is the engine. The partner decides how the protected payment experience appears in its own ecosystem.
+Em transações entre compradores e vendedores que não se conhecem — marketplaces,
+plataformas de serviços, comércio electrónico —, o risco de contraparte é o maior
+bloqueador. O comprador tem medo de pagar e não receber; o vendedor tem medo de
+entregar e não receber. Sem um mecanismo de confiança, o mercado não escala.
 
-The same escrow engine can support:
+### A Solução
 
-| Implementation model   | Description                                                                                                                                                         | Best fit                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| PSP Native App         | The PSP embeds protected payments inside its existing app, wallet, portal, checkout or backoffice. Arkhe runs behind the scenes through API and webhooks.           | PSPs, banks, wallets and gateways that want full control of the customer experience.              |
-| Co-branded Experience  | The partner launches a dedicated protected payment flow with configurable branding. Arkhe powers the escrow lifecycle while the PSP remains the financial executor. | Partners that want faster market validation without rebuilding the entire UX inside the main app. |
-| Protected Payment Link | A seller, merchant, agent or platform generates a protected payment link. The buyer opens the link, pays through the PSP, and Arkhe controls the escrow lifecycle.  | Marketplaces, social commerce, invoices, assisted sales and partner-led payment flows.            |
+Arkhe Core é um motor de orquestração de **escrow não-custodial**: uma entidade
+neutra que coordena o ciclo de vida da transação — desde a criação do escrow até
+à libertação dos fundos — **sem jamais deter o dinheiro**. Quem move os fundos
+é sempre um provedor financeiro autorizado e regulado (PSP, banco, fintech).
 
-These are implementation models, not separate engines. The lifecycle, state machine, payment instructions, ledger, webhooks, audit trail and reconciliation remain the same.
+O Arkhe:
 
-## What Arkhe Core is
+- **Gera instruções de pagamento** (depósito, libertação, reembolso) que o PSP executa
+- **Valida webhooks** dos provedores para confirmar eventos financeiros
+- **Mantém um livro-razão técnico** com hash chain para cada transação
+- **Regista auditoria imutável** com encadeamento criptográfico
+- **Isola parceiros** com API keys, HMAC, rate limiting e allowlists de IP
+- **Resolve disputas** com fluxo de administração e reembolso
 
-Arkhe Core is the operational backend for conditional transactions where the product needs:
+### Diferenciais
 
-* escrow lifecycle orchestration through a deterministic state machine;
-* technical instructions for an external financial executor;
-* reliable provider and partner event handling;
-* release, refund, dispute and cancellation logic;
-* immutable technical ledger records for audit and reconciliation;
-* inbox/outbox workers for reliable event delivery;
-* admin operations for disputes, reconciliation and audit integrity;
-* partner isolation in a multi-tenant environment.
+| Característica | Arkhe | Alternativas Tradicionais |
+|---------------|-------|--------------------------|
+| Modelo | Não-custodial (sem licença financeira) | Custodial (exigem licença) |
+| Ledger | Hash chain SHA-256 auditável | Registo contabilístico simples |
+| Provedores | Múltiplos PSPs por parceiro | Um único provedor |
+| Isolamento | Multi-tenant com isolamento por parceiro | Geralmente partilhado |
+| Integração | API-first com SDK TypeScript | Interfaces proprietárias |
+| Audit trail | Imutável com verificação de integridade | Mutável sem verificação |
 
-## What Arkhe Core is not
+### Quem Usa
 
-* It is not a PSP.
-* It is not a wallet.
-* It is not custodial.
-* It does not receive, store or move third-party funds directly.
-* It does not replace the authorized institution that executes money movement.
-* It does not require the partner to use a specific user interface.
+- **Marketplaces** que querem proteger compradores e vendedores
+- **Fintechs** que precisam de orquestração de pagamentos sem licença própria
+- **Plataformas de serviços** com pagamento contra entrega
+- **Empresas de logística** que gerem pagamentos de fornecedores
 
-## Product boundaries
+### Como Funciona (Visão Conceptual)
 
-| Layer                         | Role                                                                                                                                                 |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Arkhe Core                    | Non-custodial escrow orchestration engine that controls states, rules, technical instructions, webhooks, audit and reconciliation.                   |
-| PSP Native Integration        | Implementation model where the PSP embeds protected payments directly into its own app, wallet, portal, checkout or internal systems.                |
-| Co-branded Experience         | Implementation model where the partner launches a dedicated protected payment journey with configurable branding and PSP-backed financial execution. |
-| Protected Payment Link        | Implementation model where a protected payment can be started from a link shared by a seller, merchant, agent, marketplace or platform.              |
-| Authorized financial executor | PSP, bank, regulated payment institution or equivalent regulated infrastructure that receives, holds and moves funds when applicable.                |
+```mermaid
+sequenceDiagram
+    participant P as Parceiro (API)
+    participant A as Arkhe Core
+    participant PSP as Provedor Financeiro
 
-## Arkhe vs financial executor
+    P->>A: Criar escrow (valor, comprador, vendedor)
+    A->>A: Gerar instrução de depósito
+    A->>PSP: Solicitar depósito
+    PSP->>A: Webhook: depósito confirmado
+    A->>A: Avançar para FUNDS_SECURED
+    P->>A: Marcar entrega
+    P->>A: Solicitar libertação
+    A->>PSP: Instrução de release
+    PSP->>A: Webhook: release confirmado
+    A->>A: Avançar para COMPLETED
+    A->>A: Registrar no ledger + auditoria
+```
 
-| Responsibility                     | Arkhe Core                              | PSP/Bank/Authorized institution |
-| ---------------------------------- | --------------------------------------- | ------------------------------- |
-| Receive funds                      | No                                      | Yes                             |
-| Hold funds                         | No                                      | Yes, when applicable            |
-| Move funds                         | No                                      | Yes                             |
-| Execute payment authentication     | No                                      | Yes                             |
-| Perform KYC/KYB                    | No                                      | Yes                             |
-| Maintain customer wallet/account   | No                                      | Yes                             |
-| Confirm funding                    | Records confirmation                    | Executes/confirms               |
-| Emit technical payment instruction | Yes                                     | Receives/processes              |
-| Execute payout/release             | No                                      | Yes                             |
-| Execute refund                     | No                                      | Yes                             |
-| Control escrow states              | Yes                                     | May consume state               |
-| Define lifecycle rules             | Yes, according to partner configuration | May provide policy input        |
-| Maintain technical ledger          | Yes                                     | Optional/internal               |
-| Maintain audit trail               | Yes                                     | Yes                             |
-| Run reconciliation                 | Yes                                     | Yes, with provider data         |
+---
 
-## Who can use Arkhe Core
+## Stack Tecnológica
 
-Arkhe can be used by:
+| Camada       | Tecnologia                  |
+|-------------|-----------------------------|
+| Framework   | NestJS 10 + TypeScript      |
+| ORM         | Prisma 6                    |
+| Database    | PostgreSQL 16               |
+| Cache       | Redis 7                     |
+| Scheduing   | @nestjs/schedule (cron)     |
+| API Docs    | Swagger / Scalar            |
+| Rate Limit  | @nestjs/throttler + Redis   |
 
-* licensed PSPs;
-* banks;
-* payment gateways;
-* regulated wallet providers;
-* marketplaces;
-* e-commerce platforms;
-* B2B platforms;
-* fintechs;
-* logistics and delivery platforms;
-* digital platforms working with a PSP or regulated payment partner.
+---
 
-A company does not need to be a PSP to use Arkhe as software. However, if the company is not licensed to provide payment services, the financial movement must be executed by a PSP, bank or authorized payment partner.
+---
 
-## Who is the end user
-
-Buyers, sellers, merchants, service providers and final customers usually do not integrate Arkhe Core directly. They experience the protected payment flow through:
-
-* a PSP app;
-* a bank or wallet app;
-* a marketplace checkout;
-* a partner portal;
-* a co-branded journey;
-* a protected payment link;
-* a partner-owned customer experience.
-
-Arkhe remains the orchestration layer behind the transaction.
-
-## How Arkhe fits into a PSP ecosystem
-
-A typical PSP integration works as follows:
-
-1. The buyer, seller, merchant or platform starts a protected payment flow.
-2. The PSP app, partner platform or payment link calls Arkhe Core to create an escrow.
-3. Arkhe creates the escrow record and returns the current state and required payment instruction.
-4. The PSP executes the financial operation in its own regulated environment.
-5. The PSP sends a funding confirmation or provider event to Arkhe.
-6. Arkhe updates the escrow lifecycle and emits partner-facing webhooks.
-7. Delivery, confirmation, dispute, release or refund events are processed according to the configured rules.
-8. Arkhe emits the technical instruction for release or refund.
-9. The PSP executes the financial movement.
-10. Arkhe records ledger entries, audit evidence and reconciliation state.
-
-## Why the product exists
-
-Protected payment flows require more than a payment API. They require state control, event handling, release/refund rules, evidence, auditability and reconciliation.
-
-Arkhe Core exists to provide that escrow orchestration layer without forcing the PSP or partner to rebuild it from scratch.
-
-The product separates business state from financial execution so the escrow engine remains consistent while the PSP, bank or regulated payment partner continues to control money movement.
-
-## Key principles
-
-* Non-custodial by design.
-* PSP-first and partner-ready.
-* Multi-tenancy by partner using `x-partner-id` and `x-api-key`.
-* Scope-based authorization per API key.
-* Idempotent escrow creation and payment instruction creation.
-* Outbox-driven dispatch for provider calls outside database transactions.
-* Inbox idempotency for provider webhooks.
-* Reconciliation and audit as first-class product capabilities.
-* Monetary values stored as `BigInt` minor units.
-* One escrow engine that can power native app, co-branded and link-based implementations.
-
-## Public product message
-
-Arkhe Core is a non-custodial escrow orchestration engine for protected payment workflows. It allows PSPs, banks, regulated payment partners and digital platforms to launch protected payment experiences through native app integration, co-branded flows or protected payment links.
-
-Arkhe controls the transaction lifecycle, release and refund logic, technical instructions, audit evidence, ledger records and reconciliation. The financial movement is always executed by an authorized institution such as a PSP, bank, regulated payment institution or equivalent regulated infrastructure.
-
-## Recommended validation path
-
-For PSP or partner validation, the recommended starting point is an API-first sandbox pilot.
-
-The pilot should demonstrate:
-
-* escrow creation;
-* payment instruction generation;
-* funding confirmation by the PSP or sandbox provider;
-* transition to funds secured;
-* delivery confirmation;
-* release or refund instruction;
-* outbound partner webhooks;
-* ledger and audit trail;
-* reconciliation against provider events.
-
-After the engine is validated, the partner can choose the preferred implementation model:
-
-* native integration inside the PSP app or platform;
-* co-branded protected payment journey;
-* protected payment link.
-
-## Main docs
-
-* [PSP vs Arkhe responsibilities](docs/product/psp-vs-arkhe-responsibilities.md)
-* [Essential experiences](docs/product/essential-experiences.md)
-* [Glossary](docs/product/glossary.md)
-* [UX language](docs/product/ux-language.md)
-* [Public status map](docs/product/public-status-map.md)
-* [Scope decisions](docs/product/scope-decisions.md)
-* [Docs portal](docs/index.html)
-* [Integration overview](docs/integration/overview.html)
-* [Webhooks](docs/integration/webhooks.html)
-* [Reconciliation](docs/integration/reconciliation.html)
-* [Operational readiness](docs/operations/readiness.html)
-* [Production hardening](docs/security/production-hardening.md)
-
-## Partner validation docs
-
-The following documents define how Arkhe should be presented to PSPs, banks and partner platforms during validation:
-
-* `docs/partners/integration-models.md`
-* `docs/partners/psp-ecosystem-fit.md`
-* `docs/partners/psp-integration-pack.md`
-* `docs/partners/validation-to-contract-plan.md`
-
-If these files are not present in the local workspace yet, they should be added as part of the PSP validation sprint.
-
-## Archived references
-
-* [Product boundaries](docs/archive/product-boundaries.md)
-* [Domain glossary](docs/archive/domain-glossary.md)
-* [Domain status model](docs/archive/domain-status-model.md)
-* [Partner guide](docs/archive/partner-guide.md)
-
-## Local setup
+## Quick Start (Desenvolvimento Local)
 
 ```bash
-cp .env.example .env
-docker compose up -d
-npm install
-npx prisma generate
-npx prisma migrate dev --name init
+# 1. Clonar e entrar no projeto
+git clone <repo-url> arkhe-core
+cd arkhe-core
+
+# 2. Setup automatizado
+./setup.sh
+
+# 3. Iniciar servidor de desenvolvimento
 npm run start:dev
 ```
 
-When the API is up:
+O servidor arranca em `http://localhost:3000`. A página de demonstração interativa
+está disponível em `http://localhost:3000/demo/interactive-demo.html`.
 
-* Arkhe Docs Portal: [docs/index.html](docs/index.html) or `http://localhost:3000/docs/`
-* API reference (Scalar): `http://localhost:3000/api/v1/reference`
-* Swagger fallback: `http://localhost:3000/api/v1/docs`
-* Reference Demo: [pwa/index.html](pwa/index.html) or `http://localhost:3000/pwa/`
+### Setup Manual (passo a passo)
 
-If the backend is not running, open the HTML files directly from the workspace. The docs portal and reference demo are static browser experiences. The API server is only required for live backend-backed actions and for the live API reference routes.
+```bash
+# 1. Configurar ambiente
+cp .env.example .env
+# Editar .env com os valores adequados (ver secção de Configuração)
 
-## Validation surfaces
+# 2. Iniciar dependências (PostgreSQL + Redis)
+docker compose up -d postgres redis
 
-The Arkhe Docs Portal is the main front door. It explains the product, the non-custodial model, the PSP responsibilities and the available implementation models.
+# 3. Instalar dependências
+npm install
 
-The API reference is the main technical surface for integration teams. It provides endpoint-level detail for sandbox and partner validation.
+# 4. Gerar cliente Prisma
+npx prisma generate
 
-The Reference Demo is a lightweight validation surface for showing how a protected payment flow could appear to buyers, sellers or partner teams. It is not the main product surface and should not be treated as the final UX for every partner.
+# 5. Aplicar migrações
+npx prisma migrate deploy
 
-Use:
+# 6. Iniciar servidor
+npm run start:dev        # com watch (reload automático)
+# ou
+npm run start:dev:stable # com dev-watch.js (alternativa)
+```
 
-* the Docs Portal to understand the product and operating model;
-* the API reference to evaluate technical integration;
-* the Reference Demo to discuss possible user journeys;
-* the partner validation docs to move from technical review to pilot agreement.
+### Pré-requisitos
 
-## Core folders
+| Recurso      | Versão | Notas |
+|-------------|--------|-------|
+| Node.js     | 20+    | Obrigatório |
+| PostgreSQL  | 16     | Docker recomenado |
+| Redis       | 7      | Para rate limiting e throttler storage |
+| Docker      | 24+    | Opcional (para PostgreSQL/Redis locais) |
+| npm         | 10+    | Incluído com Node.js |
 
-```text
-src/
-  app.module.ts
-  main.ts
-  common/
-  modules/
-prisma/
-docs/
-pwa/
-sdk/
+---
+
+## Arquitetura
+
+```
+┌─────────────┐     ┌──────────────────┐     ┌────────────┐
+│  Parceiro   │────▶│   Arkhe Core     │────▶│ PostgreSQL │
+│  (API)      │     │  (NestJS API)    │     │            │
+└─────────────┘     │  + Workers       │     └────────────┘
+                    │  + SDK            │     ┌────────────┐
+┌─────────────┐     │  + Ledger         │────▶│   Redis    │
+│  PSP        │────▶│  + Audit          │     │            │
+│  (Webhook)  │     └──────────────────┘     └────────────┘
+└─────────────┘
+```
+
+### Stack
+_Consolidada na secção "Sobre o Produto" acima._
+
+| Camada       | Tecnologia                  |
+|-------------|-----------------------------|
+| Framework   | NestJS 10 + TypeScript      |
+| ORM         | Prisma 6                    |
+| Database    | PostgreSQL 16               |
+| Cache       | Redis 7                     |
+| Scheduing   | @nestjs/schedule (cron)     |
+| API Docs    | Swagger / Scalar            |
+| Rate Limit  | @nestjs/throttler + Redis   |
+
+### Workers (executados internamente com cron)
+
+| Worker                    | Frequência | Função |
+|---------------------------|-----------|--------|
+| WebhookDispatcherWorker   | 1s        | Despacha eventos de outbox para webhooks dos parceiros |
+| InboxRetryWorker          | 1s        | Reprocessa eventos de PSP com falha |
+| EscrowInspectionWindowWorker | 1min   | Auto-release após janela de inspeção |
+| DepositExpirationWorker   | 1min      | Expira escrows em PENDING_DEPOSIT |
+| OperationsMonitoringWorker | 1min     | Avalia thresholds de alerta |
+| LedgerIntegrityWorker     | 30min     | Verifica hash chain do ledger |
+| AuditExportWorker         | 1min      | Exporta logs de auditoria em lotes assinados |
+
+---
+
+## Estrutura do Projeto
+
+```
+├── src/
+│   ├── main.ts                  # Bootstrap da aplicação
+│   ├── app.module.ts            # Módulo raiz
+│   ├── prisma/                  # Serviço Prisma (conexão BD)
+│   ├── common/                  # Código partilhado
+│   │   ├── decorators/          # Decorators customizados
+│   │   ├── guards/              # Guards de autenticação interna
+│   │   ├── filters/             # Exception filters globais
+│   │   ├── interceptors/        # Logging interceptor
+│   │   ├── errors/              # DomainError base
+│   │   ├── safety/              # Validações de produção
+│   │   ├── secrets/             # Gestão de segredos (local, KMS, Vault, HSM)
+│   │   ├── observability/       # Tracing, heartbeat, métricas
+│   │   ├── graceful-shutdown/   # Desligamento gracioso
+│   │   └── database/            # Utilitários de BD (retry serializável)
+│   └── modules/
+│       ├── auth/                # Autenticação (API Keys + Admin)
+│       ├── partners/            # Gestão de parceiros
+│       ├── escrow/              # Motor de escrow (core)
+│       │   ├── domain/
+│       │   │   ├── state-machine/   # Máquina de estados + guards
+│       │   │   ├── entities/        # Entidades de domínio
+│       │   │   └── enums/           # Enums de estado
+│       │   ├── application/
+│       │   │   ├── services/        # Serviços de domínio
+│       │   │   └── use-cases/       # Casos de uso
+│       │   └── interfaces/
+│       │       └── controllers/     # REST controllers
+│       ├── webhooks/             # Inbox de PSP + Outbox de parceiro
+│       ├── payments/             # Registro de adapters de PSP
+│       ├── ledger/               # Livro-razão técnico com hash chain
+│       ├── audit/                # Auditoria com hash chain
+│       ├── reconciliation/       # Reconciliação de instruções
+│       ├── audit-export/         # Exportação de auditoria (WORM)
+│       ├── operations/           # Monitorização operacional
+│       └── observability/        # Health checks e métricas
+├── prisma/
+│   ├── schema.prisma             # Schema da base de dados
+│   └── migrations/               # Migrações Prisma
+├── sdk/                          # TypeScript SDK para parceiros
+├── scripts/                      # Scripts operacionais
+├── docs/                         # Documentação
+│   ├── partners/                 # Guias de integração para parceiros
+│   ├── psp/                      # Guias de integração para PSPs
+│   └── operations/               # Runbook operacional
+└── demo-app/                     # Frontend de demonstração
+```
+
+---
+
+## API
+
+### Documentação Interativa
+
+```bash
+# Ativar documentação Swagger/Scalar
+export ENABLE_API_DOCS=true
+npm run start:dev
+```
+
+Acessível em `http://localhost:3000/api/v1/docs`.
+
+### Endpoints Principais
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| POST   | `/api/v1/escrows` | Criar novo escrow |
+| GET    | `/api/v1/escrows/:id` | Consultar escrow |
+| POST   | `/api/v1/escrows/:id/mark-dispatched` | Marcar como expedido |
+| POST   | `/api/v1/escrows/:id/mark-delivered` | Marcar como entregue |
+| POST   | `/api/v1/escrows/:id/request-release` | Solicitar libertação |
+| POST   | `/api/v1/escrows/:id/request-refund` | Solicitar reembolso |
+| POST   | `/api/v1/escrows/:id/open-dispute` | Abrir disputa |
+| GET    | `/api/v1/escrows/:id/payment-instructions` | Listar instruções de pagamento |
+| GET    | `/api/v1/escrows/:id/ledger` | Ver ledger do escrow |
+| GET    | `/api/v1/escrows/:id/ledger/verify` | Verificar hash chain do ledger |
+| POST   | `/api/v1/webhooks/providers/:provider` | Receber webhook de PSP |
+| GET    | `/api/v1/ops/health/live` | Health check (liveness) |
+| GET    | `/api/v1/ops/health/ready` | Health check (readiness) |
+
+### Autenticação
+
+- **Parceiros:** API Key via headers `x-partner-id` + `x-api-key` com assinatura HMAC opcional
+- **Admin:** Bearer token JWT obtido via `POST /api/v1/admin/auth/login`
+
+### SDK TypeScript
+
+```bash
+npm install @arkhe/sdk  # (em breve)
+```
+
+Ou importar diretamente do diretório `sdk/`:
+
+```typescript
+import { ArkheClient } from './sdk';
+
+const client = new ArkheClient({
+  baseUrl: 'https://sandbox.arkhe.io/api/v1',
+  partnerId: 'seu-partner-id',
+  apiKey: 'sua-api-key',
+  signingSecret: 'seu-signing-secret',
+});
+
+const escrow = await client.escrows.create({
+  amountMinor: '25000000',
+  currency: 'AOA',
+  buyerReference: 'comprador_001',
+  sellerReference: 'vendedor_001',
+});
+```
+
+---
+
+## Configuração
+
+### Variáveis de Ambiente Essenciais
+
+| Variável | Descrição | Valor Sugerido |
+|----------|-----------|----------------|
+| `DATABASE_URL` | Conexão PostgreSQL | `postgresql://...` |
+| `REDIS_HOST` | Host do Redis | `localhost` |
+| `API_KEY_PEPPER` | Pepper para hash de API keys (mín. 32 chars) | `openssl rand -hex 48` |
+| `ADMIN_AUTH_USERNAME` | Username admin | `admin` |
+| `ADMIN_AUTH_PASSWORD_HASH` | Hash SHA-256 da password admin | gerar com pepper |
+| `ADMIN_AUTH_TOKEN_SECRET` | Segredo para assinar JWTs admin (mín. 32 chars) | `openssl rand -hex 48` |
+| `OPS_INTERNAL_API_KEY` | Chave para endpoints internos (mín. 24 chars) | `openssl rand -hex 32` |
+| `SECRETS_PROVIDER` | Provider de segredos (`local`, `kms`, `vault`, `hsm`) | `local` (dev) |
+| `SANDBOX_TOOLS_ENABLED` | Ativar ferramentas sandbox PSP | `true` (dev) |
+| `ENABLE_API_DOCS` | Ativar documentação Swagger | `false` (prod) |
+
+Ver ficheiros `.env.example`, `.env.pilot`, `.env.production.example` para a lista completa.
+
+### Ambientes
+
+| Ficheiro | Uso |
+|----------|-----|
+| `.env.example` | Template de desenvolvimento |
+| `.env.pilot` | Configuração para ambiente piloto/staging |
+| `.env.staging.example` | Template para staging |
+| `.env.production.example` | Template para produção |
+
+---
+
+## Testes
+
+```bash
+# Todos os testes
+npm test
+
+# Testes unitários apenas
+npm run test:unit
+
+# Testes com watch
+npm run test:watch
+
+# Compilação TypeScript
+npx tsc --noEmit
+```
+
+O projeto tem **72+ ficheiros de teste** com cobertura de:
+- Máquina de estados do escrow
+- Transições de estado e guards de ator
+- Serviços de aplicação (escrow, ledger, webhooks)
+- Controladores REST
+- Guards de autenticação (partner + admin)
+- Fluxos E2E completos com mock PSP
+- Cenários de falha e concorrência
+
+---
+
+## Documentação
+
+| Recurso | Localização |
+|---------|-------------|
+| Análise de Prontidão | [`docs/ANALISE_GLOBAL_PRONTIDAO.md`](./docs/ANALISE_GLOBAL_PRONTIDAO.md) |
+| Guia de Integração Rápida | [`docs/partners/quickstart.md`](./docs/partners/quickstart.md) |
+| Acesso ao Piloto | [`docs/partners/pilot-access.md`](./docs/partners/pilot-access.md) |
+| Guia de Integração PSP | [`docs/psp/integration-guide.md`](./docs/psp/integration-guide.md) |
+| Runbook Operacional | [`docs/operations/runbook.md`](./docs/operations/runbook.md) |
+| Relatório de Testes de Carga | [`docs/operations/load-test-report.md`](./docs/operations/load-test-report.md) |
+| Postman Collection | [`docs/partners/arkhe.postman_collection.json`](./docs/partners/arkhe.postman_collection.json) |
+| Contribuição | [`CONTRIBUTING.md`](./CONTRIBUTING.md) |
+
+---
+
+## Deploy
+
+### Docker (Recomendado)
+
+```bash
+# Produção
+docker compose -f docker-compose.yml up -d postgres redis
+./setup.sh --prod
+
+# Staging (com Caddy + auto-TLS)
+docker compose -f docker-compose.staging.yml up -d
+```
+
+### CI/CD
+
+O pipeline de CI (`main` branch) executa:
+1. Lint + Type Check
+2. Validação de dados de demonstração
+3. Testes com PostgreSQL
+4. Build Docker
+5. Deploy para staging (com smoke tests)
+
+Ver [`.github/workflows/ci.yml`](./.github/workflows/ci.yml) e
+[`.github/workflows/staging-deploy.yml`](./.github/workflows/staging-deploy.yml).
+
+---
+
+## Scripts Úteis
+
+| Script | Descrição |
+|--------|-----------|
+| `./setup.sh` | Setup completo do ambiente |
+| `./scripts/deploy-vps.sh` | Deploy para VPS |
+| `./scripts/load-test.sh` | Testes de carga com autocannon |
+| `./scripts/smoke-test.sh` | Smoke tests pós-deploy |
+| `./scripts/run-migrations.sh` | Aplicar migrações Prisma |
+| `./scripts/backup-db.sh` | Backup da base de dados |
+| `./scripts/restore-db.sh` | Restauro da base de dados |
+| `./scripts/onboard-pilot-partner.sh` | Onboarding de parceiro piloto |
+| `./scripts/verify-webhook-signature.sh` | Validação de assinatura HMAC |
+| `./scripts/validate-demo-data.js` | Validação de dados demo |
+| `./scripts/serve-playground.mjs` | Servidor de playground |
+
+---
+
+## Fluxo de Escrow
+
+```
+PENDING_DEPOSIT
+      │
+      ▼ (depósito confirmado via webhook do PSP)
+FUNDS_SECURED
+      │
+      ▼ (opcional: o parceiro marca expedição)
+DISPATCHED
+      │
+      ▼ (opcional: o parceiro marca entrega)
+DELIVERED
+      │
+      ▼ (solicitação de libertação)
+RELEASE_PENDING
+      │
+      ▼ (confirmação do PSP via webhook)
+COMPLETED
+```
+
+Estados de exceção: `DISPUTE`, `REFUND_PENDING`, `REFUNDED`, `RELEASE_FAILED`,
+`DEPOSIT_FAILED`, `DEPOSIT_EXPIRED`, `CANCELLED`, `MANUAL_REVIEW`.
+
+---
+
+## Licença
+
+UNLICENSED — Uso interno. Projeto privado.
+
+---
+
+## Contactos
+
+| Canal | Endereço |
+|-------|----------|
+| Email | partners@arkhe.io |
+| Suporte Piloto | [`docs/partners/pilot-support.md`](./docs/partners/pilot-support.md) |

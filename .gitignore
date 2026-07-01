@@ -1,7 +1,42 @@
-node_modules
-dist
 .env
-coverage
-.prisma
-.DS_Store
+
+# === Dependências ===
+node_modules/
+
+# === Build output ===
+dist/
 *.tsbuildinfo
+
+# === Ambiente ===
+.env
+.env.local
+.env.production
+.env.staging
+
+# === Logs e métricas ===
+*.log
+load-test-results/
+setup-*.log
+
+# === Cobertura de testes ===
+coverage/
+.prisma/
+
+# === Dados gerados ===
+storage/
+upload/
+
+# === OS artifacts ===
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# === Windows Explorer cache ===
+AppData/
+
+# === IDE ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
