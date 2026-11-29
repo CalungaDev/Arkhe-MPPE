@@ -17,7 +17,7 @@ entregar e não receber. Sem um mecanismo de confiança, o mercado não escala.
 
 Arkhe Core é um motor de orquestração de **escrow não-custodial**: uma entidade
 neutra que coordena o ciclo de vida da transação — desde a criação do escrow até
-à libertação dos fundos — **sem jamais deter o dinheiro**. Quem move os fundos
+à libertação dos fundos, **sem jamais deter o dinheiro**. Quem move os fundos
 é sempre um provedor financeiro autorizado e regulado (PSP, banco, fintech).
 
 O Arkhe:
